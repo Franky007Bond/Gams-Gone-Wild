@@ -4,7 +4,7 @@ Derived from the 2026-12-11 decision session. Spec IDs point to the governing ru
 
 ## 1. Before coding starts
 
-- [ ] Create the GitHub repository and enable GitHub Issues.
+- [x] Create the GitHub repository and enable GitHub Issues.
 - [ ] Create the coding agent's own GitHub account (machine user or GitHub App). It may push branches and open PRs only: no approve, no merge, no admin (AGENTS.md, SC-020).
 - [ ] Protect `main`: PR required, 1 CODEOWNERS approval, required CI checks, branch up to date before merge, squash merge only. Add `CODEOWNERS` naming yourself.
 - [ ] Turn on GitHub secret scanning and push protection.

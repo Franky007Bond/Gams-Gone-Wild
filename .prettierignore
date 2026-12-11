@@ -1,0 +1,10 @@
+.next
+coverage
+node_modules
+playwright-report
+test-results
+pnpm-lock.yaml
+next-env.d.ts
+# Rewritten by `next build` / `next dev` in its own style; Prettier would fight it.
+tsconfig.json
+_docs
