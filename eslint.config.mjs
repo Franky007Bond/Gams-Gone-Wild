@@ -3,12 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // Dependency rules DR-1, DR-2, DR-5 (ARCHITECTURE.md), enforced at lint time.
-const vendorPackages = [
-  "@supabase/*",
-  "resend",
-  "@sentry/*",
-  "recharts",
-];
+const vendorPackages = ["@supabase/*", "resend", "@sentry/*", "recharts"];
 
 export default defineConfig([
   ...nextVitals,
@@ -21,8 +16,14 @@ export default defineConfig([
         "error",
         {
           patterns: [
-            { group: ["@/server/*", "@/server"], message: "DR-1: UI must call application commands, not server adapters." },
-            { group: vendorPackages.filter((p) => p !== "recharts"), message: "DR-1/DR-5: vendor SDKs are only used inside server adapters." },
+            {
+              group: ["@/server/*", "@/server"],
+              message: "DR-1: UI must call application commands, not server adapters.",
+            },
+            {
+              group: vendorPackages.filter((p) => p !== "recharts"),
+              message: "DR-1/DR-5: vendor SDKs are only used inside server adapters.",
+            },
           ],
         },
       ],
@@ -36,13 +37,27 @@ export default defineConfig([
         "error",
         {
           patterns: [
-            { group: ["react", "react-dom", "react/*", "next", "next/*"], message: "DR-2: domain must not depend on React or Next.js." },
+            {
+              group: ["react", "react-dom", "react/*", "next", "next/*"],
+              message: "DR-2: domain must not depend on React or Next.js.",
+            },
             { group: vendorPackages, message: "DR-2: domain must not depend on vendor SDK types." },
-            { group: ["@/ui/*", "@/server/*"], message: "DR-7: data flows one way; domain must not import its callers." },
+            {
+              group: ["@/ui/*", "@/server/*"],
+              message: "DR-7: data flows one way; domain must not import its callers.",
+            },
           ],
         },
       ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "playwright-report/**", "test-results/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    "next-env.d.ts",
+  ]),
 ]);

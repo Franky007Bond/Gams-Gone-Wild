@@ -14,7 +14,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/**/*.d.ts",
+        // No runtime statements: an empty barrel and interface-only contracts. Remove each
+        // exclusion as soon as real code lands in the file.
+        "src/domain/index.ts",
+        "src/server/adapters/index.ts",
+      ],
       // AGENTS.md: at least 80% of lines overall. 100% paths (training load,
       // badge rules, import reader, authorization, ...) get per-path thresholds
       // in the issues that create them.
