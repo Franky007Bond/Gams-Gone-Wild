@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "table": "badge_catalogue",
+  "rows": [
+    {
+      "key": "first-steps",
+      "family": "consistency",
+      "name": "First Steps",
+      "description": "Your very first session.",
+      "criterion": "sessions_total",
+      "threshold": 1,
+      "sort_order": 10,
+      "active": true
+    },
+    {
+      "key": "warm-up-week",
+      "family": "consistency",
+      "name": "Warm-up Week",
+      "description": "Two sessions in one week.",
+      "criterion": "sessions_in_week",
+      "threshold": 2,
+      "sort_order": 20,
+      "active": true
+    },
+    {
+      "key": "trail-regular",
+      "family": "consistency",
+      "name": "Trail Regular",
+      "description": "Three sessions in one week.",
+      "criterion": "sessions_in_week",
+      "threshold": 3,
+      "sort_order": 30,
+      "active": true
+    },
+    {
+      "key": "habit-hiker",
+      "family": "consistency",
+      "name": "Habit Hiker",
+      "description": "At least two sessions a week, 4 weeks in a row.",
+      "criterion": "weekly_streak",
+      "threshold": 4,
+      "sort_order": 40,
+      "active": true
+    },
+    {
+      "key": "summit-habit",
+      "family": "consistency",
+      "name": "Summit Habit",
+      "description": "At least two sessions a week, 8 weeks in a row.",
+      "criterion": "weekly_streak",
+      "threshold": 8,
+      "sort_order": 50,
+      "active": true
+    },
+    {
+      "key": "unstoppable",
+      "family": "consistency",
+      "name": "Unstoppable",
+      "description": "At least two sessions a week, 12 weeks in a row.",
+      "criterion": "weekly_streak",
+      "threshold": 12,
+      "sort_order": 60,
+      "active": true
+    },
+    {
+      "key": "welcome-back",
+      "family": "consistency",
+      "name": "Welcome Back",
+      "description": "A session after a break of 14 days or more.",
+      "criterion": "welcome_back",
+      "threshold": 14,
+      "sort_order": 70,
+      "active": true
+    },
+    {
+      "key": "molehill",
+      "family": "climbing",
+      "name": "Molehill",
+      "description": "500 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 500,
+      "sort_order": 80,
+      "active": true
+    },
+    {
+      "key": "first-rifugio",
+      "family": "climbing",
+      "name": "First Rifugio",
+      "description": "1,000 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 1000,
+      "sort_order": 90,
+      "active": true
+    },
+    {
+      "key": "seceda",
+      "family": "climbing",
+      "name": "Seceda",
+      "description": "2,519 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 2519,
+      "sort_order": 100,
+      "active": true
+    },
+    {
+      "key": "tre-cime",
+      "family": "climbing",
+      "name": "Tre Cime",
+      "description": "2,999 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 2999,
+      "sort_order": 110,
+      "active": true
+    },
+    {
+      "key": "marmolada",
+      "family": "climbing",
+      "name": "Marmolada",
+      "description": "3,343 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 3343,
+      "sort_order": 120,
+      "active": true
+    },
+    {
+      "key": "mont-blanc",
+      "family": "climbing",
+      "name": "Mont Blanc",
+      "description": "4,806 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 4806,
+      "sort_order": 130,
+      "active": true
+    },
+    {
+      "key": "everest",
+      "family": "climbing",
+      "name": "Everest",
+      "description": "8,849 m of total ascent.",
+      "criterion": "ascent_total",
+      "threshold": 8849,
+      "sort_order": 140,
+      "active": true
+    },
+    {
+      "key": "club-50-km",
+      "family": "distance_time",
+      "name": "50 km Club",
+      "description": "50 km covered in total.",
+      "criterion": "distance_total",
+      "threshold": 50,
+      "sort_order": 150,
+      "active": true
+    },
+    {
+      "key": "club-100-km",
+      "family": "distance_time",
+      "name": "100 km Club",
+      "description": "100 km covered in total.",
+      "criterion": "distance_total",
+      "threshold": 100,
+      "sort_order": 160,
+      "active": true
+    },
+    {
+      "key": "club-250-km",
+      "family": "distance_time",
+      "name": "250 km Club",
+      "description": "250 km covered in total.",
+      "criterion": "distance_total",
+      "threshold": 250,
+      "sort_order": 170,
+      "active": true
+    },
+    {
+      "key": "hours-in-10",
+      "family": "distance_time",
+      "name": "10 Hours In",
+      "description": "10 hours of training in total.",
+      "criterion": "hours_total",
+      "threshold": 10,
+      "sort_order": 180,
+      "active": true
+    },
+    {
+      "key": "hours-in-25",
+      "family": "distance_time",
+      "name": "25 Hours In",
+      "description": "25 hours of training in total.",
+      "criterion": "hours_total",
+      "threshold": 25,
+      "sort_order": 190,
+      "active": true
+    },
+    {
+      "key": "hours-in-50",
+      "family": "distance_time",
+      "name": "50 Hours In",
+      "description": "50 hours of training in total.",
+      "criterion": "hours_total",
+      "threshold": 50,
+      "sort_order": 200,
+      "active": true
+    },
+    {
+      "key": "hours-in-100",
+      "family": "distance_time",
+      "name": "100 Hours In",
+      "description": "100 hours of training in total.",
+      "criterion": "hours_total",
+      "threshold": 100,
+      "sort_order": 210,
+      "active": true
+    },
+    {
+      "key": "cross-trainer",
+      "family": "variety",
+      "name": "Cross-Trainer",
+      "description": "Three different activity types.",
+      "criterion": "activity_types",
+      "threshold": 3,
+      "sort_order": 220,
+      "active": true
+    },
+    {
+      "key": "many-sided-mountaineer",
+      "family": "variety",
+      "name": "Many-Sided Mountaineer",
+      "description": "Five different activity types.",
+      "criterion": "activity_types",
+      "threshold": 5,
+      "sort_order": 230,
+      "active": true
+    },
+    {
+      "key": "full-alpine-toolbox",
+      "family": "variety",
+      "name": "Full Alpine Toolbox",
+      "description": "All seven activity types.",
+      "criterion": "activity_types",
+      "threshold": 7,
+      "sort_order": 240,
+      "active": true
+    },
+    {
+      "key": "data-whisperer",
+      "family": "one_off",
+      "name": "Data Whisperer",
+      "description": "Your first successful file import.",
+      "criterion": "first_import",
+      "threshold": null,
+      "sort_order": 250,
+      "active": true
+    },
+    {
+      "key": "weekend-warrior",
+      "family": "one_off",
+      "name": "Weekend Warrior",
+      "description": "Sessions on both Saturday and Sunday of one week.",
+      "criterion": "weekend_week",
+      "threshold": null,
+      "sort_order": 260,
+      "active": true
+    },
+    {
+      "key": "smart-rester",
+      "family": "one_off",
+      "name": "Smart Rester",
+      "description": "A week with at least 3 sessions and at least 2 rest days.",
+      "criterion": "smart_rest",
+      "threshold": 3,
+      "sort_order": 270,
+      "active": true
+    },
+    {
+      "key": "cheerleader",
+      "family": "one_off",
+      "name": "Cheerleader",
+      "description": "10 cheers given.",
+      "criterion": "cheers_given",
+      "threshold": 10,
+      "sort_order": 280,
+      "active": true
+    },
+    {
+      "key": "first-favorite",
+      "family": "one_off",
+      "name": "First Favorite",
+      "description": "Your first saved motivation item.",
+      "criterion": "favorites_saved",
+      "threshold": 1,
+      "sort_order": 290,
+      "active": true
+    },
+    {
+      "key": "helpful-hiker",
+      "family": "one_off",
+      "name": "Helpful Hiker",
+      "description": "A suggestion of yours was approved.",
+      "criterion": "suggestion_approved",
+      "threshold": 1,
+      "sort_order": 300,
+      "active": true
+    },
+    {
+      "key": "comeback-kid",
+      "family": "one_off",
+      "name": "Comeback Kid",
+      "description": "A lighter week after a very high load week.",
+      "criterion": "comeback",
+      "threshold": null,
+      "sort_order": 310,
+      "active": true
+    },
+    {
+      "key": "group-summit-1",
+      "family": "group",
+      "name": "Group Summit I",
+      "description": "10,000 m of combined group ascent.",
+      "criterion": "group_ascent_total",
+      "threshold": 10000,
+      "sort_order": 320,
+      "active": true
+    },
+    {
+      "key": "group-summit-2",
+      "family": "group",
+      "name": "Group Summit II",
+      "description": "25,000 m of combined group ascent.",
+      "criterion": "group_ascent_total",
+      "threshold": 25000,
+      "sort_order": 330,
+      "active": true
+    },
+    {
+      "key": "group-summit-3",
+      "family": "group",
+      "name": "Group Summit III",
+      "description": "50,000 m of combined group ascent.",
+      "criterion": "group_ascent_total",
+      "threshold": 50000,
+      "sort_order": 340,
+      "active": true
+    },
+    {
+      "key": "team-hours-1",
+      "family": "group",
+      "name": "Team Hours I",
+      "description": "100 combined group hours.",
+      "criterion": "group_hours_total",
+      "threshold": 100,
+      "sort_order": 350,
+      "active": true
+    },
+    {
+      "key": "team-hours-2",
+      "family": "group",
+      "name": "Team Hours II",
+      "description": "250 combined group hours.",
+      "criterion": "group_hours_total",
+      "threshold": 250,
+      "sort_order": 360,
+      "active": true
+    },
+    {
+      "key": "everyone-active",
+      "family": "group",
+      "name": "Everyone Active",
+      "description": "Every current member logged a session in the same week.",
+      "criterion": "everyone_active",
+      "threshold": null,
+      "sort_order": 370,
+      "active": true
+    },
+    {
+      "key": "challenge-champions",
+      "family": "group",
+      "name": "Challenge Champions",
+      "description": "A group challenge target reached.",
+      "criterion": "challenge_completed",
+      "threshold": null,
+      "sort_order": 380,
+      "active": true
+    }
+  ]
+}

@@ -79,7 +79,10 @@ function ActivityFields({ action, initial, submitLabel, onContinue, continueLabe
             <h2 id="new-badges-title">{text.activity.newBadges}</h2>
             <ul>
               {state.newBadges.map((badge) => (
-                <li key={badge.key}>{badge.name}</li>
+                <li key={badge.key}>
+                  {badge.group ? `${text.badges.groupEarned}: ` : ""}
+                  {badge.name}
+                </li>
               ))}
             </ul>
           </section>
