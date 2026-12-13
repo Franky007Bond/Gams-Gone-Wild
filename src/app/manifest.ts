@@ -8,7 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: text.appName,
     short_name: "Gams",
-    description: "A training companion for a hiking group preparing for a multi-day Dolomites trek.",
+    description:
+      "A training companion for a hiking group preparing for a multi-day Dolomites trek.",
     lang: "en",
     start_url: "/",
     scope: "/",

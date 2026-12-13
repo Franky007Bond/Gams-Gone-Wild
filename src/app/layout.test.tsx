@@ -15,10 +15,7 @@ describe("application shell routes", () => {
   it("AC-01 home page renders the app heading and the Astro placeholder", () => {
     render(<HomePage />);
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Astro/ })).toHaveAttribute(
-      "data-astro",
-      "placeholder",
-    );
+    expect(screen.getByRole("img", { name: /Astro/ })).toHaveAttribute("data-astro", "placeholder");
   });
 
   it("AC-01 root layout declares an English document and the app title", () => {

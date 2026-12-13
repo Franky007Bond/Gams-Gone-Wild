@@ -62,7 +62,10 @@ test.describe("desktop viewport", () => {
     const log = sidebar.getByRole("link", { name: "Log activity" });
     await expect(log).toBeVisible();
     const logBox = (await log.boundingBox())!;
-    const homeBox = (await sidebar.getByRole("link", { name: "Home", exact: true }).last().boundingBox())!;
+    const homeBox = (await sidebar
+      .getByRole("link", { name: "Home", exact: true })
+      .last()
+      .boundingBox())!;
     expect(logBox.y).toBeLessThan(homeBox.y);
     expect(logBox.height).toBeGreaterThanOrEqual(48);
 

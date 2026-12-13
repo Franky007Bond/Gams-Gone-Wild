@@ -30,7 +30,10 @@ function hexes(source: string): Record<string, string> {
 /** Variable values declared in the first matching CSS block, lower-cased. */
 function cssVars(scope: string): Record<string, string> {
   return Object.fromEntries(
-    [...scope.matchAll(/--gw-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim().toLowerCase()]),
+    [...scope.matchAll(/--gw-([\w-]+):\s*([^;]+);/g)].map((m) => [
+      m[1]!,
+      m[2]!.trim().toLowerCase(),
+    ]),
   );
 }
 
@@ -101,14 +104,18 @@ describe("design tokens match _docs/DESIGN.md", () => {
   });
 
   it("AC-02 the sidebar layout appears from a desktop breakpoint and the bottom bar hides", () => {
-    const desktop = css.slice(css.indexOf("@media (min-width: 900px)", css.indexOf(".gw-sidebar {")));
+    const desktop = css.slice(
+      css.indexOf("@media (min-width: 900px)", css.indexOf(".gw-sidebar {")),
+    );
     expect(desktop).toMatch(/\.gw-bottom-nav\s*{\s*display:\s*none/);
     expect(desktop).toMatch(/\.gw-sidebar\s*{[^}]*display:\s*block/);
   });
 
   it("AC-01 reduced motion is respected and focus is a visible 2 px ring", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
-    expect(css).toMatch(/:focus-visible\s*{\s*outline:\s*2px solid var\(--gw-focus\);\s*outline-offset:\s*2px/);
+    expect(css).toMatch(
+      /:focus-visible\s*{\s*outline:\s*2px solid var\(--gw-focus\);\s*outline-offset:\s*2px/,
+    );
   });
 });
 

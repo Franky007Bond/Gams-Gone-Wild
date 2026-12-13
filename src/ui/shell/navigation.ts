@@ -45,7 +45,12 @@ const resources: NavItem = {
   label: text.nav.resources,
   icon: "resources",
 };
-const profile: NavItem = { id: "profile", href: "/profile", label: text.nav.profile, icon: "profile" };
+const profile: NavItem = {
+  id: "profile",
+  href: "/profile",
+  label: text.nav.profile,
+  icon: "profile",
+};
 const settings: NavItem = {
   id: "settings",
   href: "/settings",

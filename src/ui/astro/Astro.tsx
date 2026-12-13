@@ -7,15 +7,14 @@ export type AstroSize = "sm" | "md" | "lg";
 // requires: a simple friendly shape labelled "Astro". It deliberately copies no existing
 // character. When approved artwork exists, replace the body of this component only; callers
 // pass just `alt` and `size`.
-export function Astro({
-  alt = text.astro.alt,
-  size = "md",
-}: {
-  alt?: string;
-  size?: AstroSize;
-}) {
+export function Astro({ alt = text.astro.alt, size = "md" }: { alt?: string; size?: AstroSize }) {
   return (
-    <span className={`gw-astro gw-astro--${size}`} role="img" aria-label={alt} data-astro="placeholder">
+    <span
+      className={`gw-astro gw-astro--${size}`}
+      role="img"
+      aria-label={alt}
+      data-astro="placeholder"
+    >
       <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <rect className="gw-astro-body" x="6" y="10" width="52" height="46" rx="23" />
         <circle className="gw-astro-cheek" cx="18" cy="38" r="5" />

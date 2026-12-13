@@ -49,9 +49,7 @@ describe("application shell", () => {
       "Settings",
     ]);
     const list = within(bar).getByRole("list");
-    expect(
-      logButton.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(logButton.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("AC-02 shows the Organizer entry only when told the member is an Organizer", () => {
