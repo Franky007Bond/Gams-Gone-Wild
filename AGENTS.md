@@ -57,3 +57,21 @@ This file is the repository's agent operating guide. It defines no product behav
 - A pull request touching authentication or sessions, access policies or RLS, the import reader, analytics or error reporting, scheduled-job triggers, or `_docs/SECURITY.md` needs the security checklist in its description ticked by the owner before approval.
 - A pull request authored by the owner may be merged with admin override only when CI is green and the checklist is ticked, and the description must state it.
 - Launch gate, signed by the owner: SC-015 provider verification record complete, privacy note approved (`OD-010`), launch content present (FR-7.17, FR-8.8), and pre-launch fact check done (OQ-3).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

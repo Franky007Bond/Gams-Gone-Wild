@@ -18,6 +18,7 @@ enabled = false
 enabled = true
 site_url = "http://localhost:3000"
 enable_signup = false
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
 
 [auth.email]
 # Email provider must be on for password sign-in; public signup stays closed via [auth] enable_signup.
