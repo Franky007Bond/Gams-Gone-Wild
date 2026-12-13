@@ -1,57 +1,29 @@
-import type { GroupBadgeView } from "@/domain/badges";
-import type { ChallengesView } from "@/domain/challenges";
 import type { GoalsView } from "@/domain/goals";
-import { readGroupBadgesIfSignedIn } from "@/server/badges/commands";
-import { readChallengesIfSignedIn } from "@/server/challenges/commands";
 import { readGoalsIfSignedIn } from "@/server/goals/commands";
 import { AstroMoment } from "@/ui/astro/AstroMoment";
-import { GroupBadges } from "@/ui/badges/GroupBadges";
-import { ChallengeCard } from "@/ui/challenges/ChallengeCards";
 import { GoalCards } from "@/ui/goals/GoalCards";
 import { text } from "@/ui/text";
 
-// Each section is read on its own: one failing must not take the whole home screen down, so a
-// failure shows a gentle note for that section only.
-async function attempt<T>(
-  read: () => Promise<T | null>,
-): Promise<{ value: T | null; failed: boolean }> {
-  try {
-    return { value: await read(), failed: false };
-  } catch {
-    return { value: null, failed: true };
-  }
-}
-
 // Home screen shell. The rest of the home screen belongs to later requirements; the goal cards
-// are REQ-011 (FR-4.16), the group badges and challenge progress REQ-012 (FR-5.6, FR-4.21).
-// Without a session the shell shows none of these sections.
+// are REQ-011 (FR-4.16). Without a session the shell shows no goal section at all.
 export default async function HomePage() {
-  const [goals, badges, challenge] = await Promise.all([
-    attempt<GoalsView>(readGoalsIfSignedIn),
-    attempt<GroupBadgeView[]>(readGroupBadgesIfSignedIn),
-    attempt<ChallengesView>(readChallengesIfSignedIn),
-  ]);
+  // A goals failure must not take the whole home screen down: show a gentle note instead.
+  let goals: GoalsView | null = null;
+  let failed = false;
+  try {
+    goals = await readGoalsIfSignedIn();
+  } catch {
+    failed = true;
+  }
 
   return (
     <>
       <h1>{text.appName}</h1>
       <AstroMoment message={text.homePlaceholder} />
-      {goals.value ? <GoalCards view={goals.value} /> : null}
-      {goals.failed ? (
+      {goals ? <GoalCards view={goals} /> : null}
+      {failed ? (
         <p className="gw-message" role="status">
           {text.goals.errors.loading}
-        </p>
-      ) : null}
-      {challenge.value ? <ChallengeCard view={challenge.value} /> : null}
-      {challenge.failed ? (
-        <p className="gw-message" role="status">
-          {text.challenge.loading}
-        </p>
-      ) : null}
-      {badges.value ? <GroupBadges badges={badges.value} /> : null}
-      {badges.failed ? (
-        <p className="gw-message" role="status">
-          {text.badges.loading}
         </p>
       ) : null}
     </>

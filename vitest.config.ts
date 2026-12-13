@@ -35,9 +35,6 @@ export default defineConfig({
         "src/domain/training.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
         // AGENTS.md: 100% for goal progress (REQ-011).
         "src/domain/goals.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
-        // AGENTS.md: 100% for badge rules (REQ-012); the challenge rules share the threshold.
-        "src/domain/badges.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
-        "src/domain/challenges.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
       },
     },
   },

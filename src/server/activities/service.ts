@@ -112,9 +112,8 @@ async function recalculate(
     const result = await deps.effects.afterChange(userId, change);
     return { newBadges: result.newBadges, goalReactions: result.goalReactions ?? [] };
   } catch {
-    // The activity is saved and derived views are computed on read. Badge awards are state-based
-    // and insert-only (REQ-012), so a failed award is not rolled back into the save: the next
-    // evaluation awards whatever is still missing, and nothing is duplicated.
+    // The activity is saved and derived views are computed on read. Whether a failed badge
+    // award must roll the save back is decided with the badge engine (REQ-012).
     return { newBadges: [], goalReactions: [] };
   }
 }

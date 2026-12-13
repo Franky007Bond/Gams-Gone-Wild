@@ -43,19 +43,3 @@ describe("REQ-011 tone rules", () => {
     expect(domain).toMatch(/GoalReactionKey = "half" \| "reached" \| "exceeded"/);
   });
 });
-
-// REQ-012 FR-5.4, FR-4.19, DESIGN.md Voice: nothing around badges or the group challenge may shame
-// or guilt a member, or judge a badge not yet earned or a challenge not reached.
-describe("REQ-012 tone rules", () => {
-  it("no badge or challenge text contains a negative, shaming, or guilt-inducing word", () => {
-    const all = [...strings(text.badges), ...strings(text.challenge)];
-    expect(all.length).toBeGreaterThan(40);
-    expect(all.filter((line) => NEGATIVE.test(line))).toEqual([]);
-  });
-
-  it("the badge read models have no 'missed' or 'lost' state to render", () => {
-    const domain = readFileSync(join(process.cwd(), "src/domain/badges.ts"), "utf8");
-    // Earned badges are insert-only: nothing in the rules revokes or expires one (FR-5.3, FR-5.4).
-    expect(domain).not.toMatch(/revoke|expire|lost|missed|failed|overdue/i);
-  });
-});
