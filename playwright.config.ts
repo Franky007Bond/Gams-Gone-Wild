@@ -9,7 +9,8 @@ export default defineConfig({
   webServer: {
     command: "pnpm build && pnpm start",
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    // Never attach to an unrelated program already on the port; fail loudly instead.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

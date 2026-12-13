@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Gams Gone Wild mountain trail mark</title>
+  <path fill="#FFF0DA" stroke="#0B3C49" stroke-width="12" stroke-linejoin="round" d="M31 216 104 83l40 56 24-31 57 108H31Z"/>
+  <circle cx="168" cy="75" r="29" fill="#E4566D" stroke="#0B3C49" stroke-width="10"/>
+  <path fill="#E47A32" stroke="#0B3C49" stroke-width="10" stroke-linejoin="round" d="m104 83 40 56-23 42H78l26-98Z"/>
+  <path fill="none" stroke="#B92E4E" stroke-width="10" stroke-linecap="round" d="M128 216c-13-18-11-34 6-48 12-10 14-21 7-34"/>
+</svg>

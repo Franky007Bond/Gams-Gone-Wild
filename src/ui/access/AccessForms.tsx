@@ -1,6 +1,6 @@
 "use client";
 
-// Unstyled access forms. Visual design belongs to REQ-002; these only carry behavior.
+// Access forms styled with the shared design tokens (globals.css).
 import { useActionState } from "react";
 import type { AccessFormState } from "@/domain/access";
 import { joinMessages, newLinkMessages } from "./messages";
@@ -14,19 +14,23 @@ export function JoinForm({ action }: { action: Action }) {
   const message = joinMessages[state.status];
   return (
     <form action={submit}>
-      <label>
+      <label className="gw-field">
         Email
         <input name="email" type="email" autoComplete="email" required maxLength={254} />
       </label>
-      <label>
+      <label className="gw-field">
         Invite code
         <input name="inviteCode" type="text" autoComplete="off" required maxLength={128} />
       </label>
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="gw-button gw-button--primary" disabled={pending}>
         Send my sign-in link
       </button>
       {message ? (
-        <p role={state.status === "sent" ? "status" : "alert"} data-status={state.status}>
+        <p
+          className="gw-message"
+          role={state.status === "sent" ? "status" : "alert"}
+          data-status={state.status}
+        >
           {message}
         </p>
       ) : null}
@@ -39,15 +43,19 @@ export function NewLinkForm({ action }: { action: Action }) {
   const message = newLinkMessages[state.status];
   return (
     <form action={submit}>
-      <label>
+      <label className="gw-field">
         Email
         <input name="email" type="email" autoComplete="email" required maxLength={254} />
       </label>
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="gw-button gw-button--primary" disabled={pending}>
         Send me a new link
       </button>
       {message ? (
-        <p role={state.status === "sent" ? "status" : "alert"} data-status={state.status}>
+        <p
+          className="gw-message"
+          role={state.status === "sent" ? "status" : "alert"}
+          data-status={state.status}
+        >
           {message}
         </p>
       ) : null}
