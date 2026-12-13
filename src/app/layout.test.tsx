@@ -8,7 +8,7 @@ import MorePage from "./(app)/more/page";
 import AppLayout from "./(app)/layout";
 import { PublicFrame } from "@/ui/shell/PublicFrame";
 
-const readOwnGoals = vi.hoisted(() => vi.fn());
+const readGoalsIfSignedIn = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("next/link", () => ({
@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
     <a href={href}>{children}</a>
   ),
 }));
-vi.mock("@/server/goals/commands", () => ({ readOwnGoals }));
+vi.mock("@/server/goals/commands", () => ({ readGoalsIfSignedIn }));
 
 afterEach(() => {
   cleanup();
@@ -25,7 +25,11 @@ afterEach(() => {
 
 describe("application shell routes", () => {
   it("AC-01 home page renders the app heading and the Astro placeholder", async () => {
-    readOwnGoals.mockResolvedValue({ weekStart: "2026-12-14", weekEnd: "2026-12-20", goals: [] });
+    readGoalsIfSignedIn.mockResolvedValue({
+      weekStart: "2026-12-14",
+      weekEnd: "2026-12-20",
+      goals: [],
+    });
     render(await HomePage());
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: /Astro/ })[0]).toHaveAttribute(
@@ -35,7 +39,7 @@ describe("application shell routes", () => {
   });
 
   it("REQ-011 home shows the goal cards when goals load", async () => {
-    readOwnGoals.mockResolvedValue({
+    readGoalsIfSignedIn.mockResolvedValue({
       weekStart: "2026-12-14",
       weekEnd: "2026-12-20",
       goals: [
@@ -56,19 +60,20 @@ describe("application shell routes", () => {
   });
 
   it("REQ-011 home still renders, with a gentle note, when goals cannot be loaded", async () => {
-    readOwnGoals.mockRejectedValue(new Error("db down: secret"));
+    readGoalsIfSignedIn.mockRejectedValue(new Error("db down: secret"));
     render(await HomePage());
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("could not load your goals");
     expect(document.body.textContent).not.toContain("secret");
   });
 
-  it("REQ-011 home lets a sign-in redirect through instead of swallowing it", async () => {
-    const redirect = Object.assign(new Error("NEXT_REDIRECT"), {
-      digest: "NEXT_REDIRECT;/sign-in",
-    });
-    readOwnGoals.mockRejectedValue(redirect);
-    await expect(HomePage()).rejects.toBe(redirect);
+  it("REQ-011 home stays reachable without a session and shows no goal section", async () => {
+    readGoalsIfSignedIn.mockResolvedValue(null);
+    render(await HomePage());
+    expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Astro/ })).toHaveAttribute("data-astro", "placeholder");
+    expect(screen.queryByRole("heading", { name: "Your week" })).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("AC-01 root layout declares an English document and the app title", () => {

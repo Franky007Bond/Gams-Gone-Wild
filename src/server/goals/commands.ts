@@ -4,7 +4,7 @@
 import { cookies } from "next/headers";
 import type { ActivityEffects } from "@/server/activities/service";
 import type { GoalFormState, GoalFormValues, GoalsView } from "@/domain/goals";
-import { requireMember } from "@/server/access/commands";
+import { getCurrentMember, requireMember } from "@/server/access/commands";
 import { createGoalStore } from "@/server/adapters/supabase-goals";
 import {
   createGoalEffects,
@@ -25,6 +25,16 @@ async function deps(): Promise<GoalDeps> {
     }),
     now: () => new Date(),
   };
+}
+
+/**
+ * For the home screen, which stays reachable without a session (it has always been the shell
+ * placeholder): the member's goals, or null when nobody is signed in. Never redirects, and never
+ * reads anything without a verified member (SC-001). Throws when persistence is unavailable.
+ */
+export async function readGoalsIfSignedIn(): Promise<GoalsView | null> {
+  const member = await getCurrentMember();
+  return member ? readGoals(await deps(), member) : null;
 }
 
 /** The typed text, for handing back when a goal is rejected. Non-text entries are dropped. */

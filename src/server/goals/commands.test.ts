@@ -5,6 +5,7 @@ const cookieStore = vi.hoisted(() => ({
   set: vi.fn(),
 }));
 const requireMember = vi.hoisted(() => vi.fn());
+const getCurrentMember = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({
   list: vi.fn(),
   upsert: vi.fn(),
@@ -17,11 +18,12 @@ const store = vi.hoisted(() => ({
 const createGoalStore = vi.hoisted(() => vi.fn());
 
 vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
-vi.mock("@/server/access/commands", () => ({ requireMember }));
+vi.mock("@/server/access/commands", () => ({ requireMember, getCurrentMember }));
 vi.mock("@/server/adapters/supabase-goals", () => ({ createGoalStore }));
 
 import {
   goalEffects,
+  readGoalsIfSignedIn,
   readOwnGoals,
   submitGoal,
   submitGoalPause,
@@ -55,6 +57,7 @@ function goalRow(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   requireMember.mockResolvedValue(ME);
+  getCurrentMember.mockResolvedValue(ME);
   createGoalStore.mockImplementation(() => store);
   store.listOwnActivities.mockResolvedValue([]);
   store.setMilestone.mockResolvedValue(undefined);
@@ -86,6 +89,16 @@ describe("goal commands", () => {
     expect(view.goals[0]).toMatchObject({ id: ID, metric: "hours", target: 4 });
     expect(view.goals[0]).not.toHaveProperty("user_id");
     expect(view.goals[0]).not.toHaveProperty("milestone_week");
+  });
+
+  it("SC-001 the home read returns null without a session and reads nothing", async () => {
+    getCurrentMember.mockResolvedValue(null);
+    expect(await readGoalsIfSignedIn()).toBeNull();
+    expect(createGoalStore).not.toHaveBeenCalled();
+    getCurrentMember.mockResolvedValue(ME);
+    store.list.mockResolvedValue([goalRow()]);
+    expect((await readGoalsIfSignedIn())?.goals).toHaveLength(1);
+    expect(store.list).toHaveBeenCalledWith(ME.id);
   });
 
   it("lets a persistence failure on a read reach the error screen", async () => {
