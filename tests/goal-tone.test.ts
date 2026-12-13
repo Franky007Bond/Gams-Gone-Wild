@@ -44,6 +44,30 @@ describe("REQ-011 tone rules", () => {
   });
 });
 
+// REQ-013 FR-6.6, DESIGN.md Voice and Terminology: the group celebrates together. No ranking, no
+// leaderboard, no comparing people, and no shame.
+describe("REQ-013 tone rules", () => {
+  const RANKING =
+    /\b(leaderboard|rank(ed|ing|s)?|top\s?\d*|best|winner|loser|beat|streak|workout)\b/i;
+
+  it("AC-04 no feed text is negative, shaming, or ranking language", () => {
+    const all = strings(text.feed);
+    expect(all.length).toBeGreaterThan(25);
+    expect(all.filter((line) => NEGATIVE.test(line) || RANKING.test(line))).toEqual([]);
+  });
+
+  it("AC-04 the ranking check really catches ranking wording (guards against a vacuous pass)", () => {
+    for (const line of ["Leaderboard", "Top 3 members", "Best this week", "You beat Bob"]) {
+      expect(RANKING.test(line), line).toBe(true);
+    }
+  });
+
+  it("AC-04 the feed read model has no ranking, ordering by person, or score", () => {
+    const domain = readFileSync(join(process.cwd(), "src/domain/feed.ts"), "utf8");
+    expect(domain).not.toMatch(/leaderboard|ranking|score|\bplace\b/i);
+  });
+});
+
 // REQ-012 FR-5.4, FR-4.19, DESIGN.md Voice: nothing around badges or the group challenge may shame
 // or guilt a member, or judge a badge not yet earned or a challenge not reached.
 describe("REQ-012 tone rules", () => {

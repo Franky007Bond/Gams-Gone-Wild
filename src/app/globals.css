@@ -785,3 +785,48 @@ a {
   justify-content: space-between;
   gap: var(--gw-space-sm);
 }
+
+/* ---------- Group feed and totals (REQ-013) ---------- */
+
+.gw-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--gw-space-md);
+  margin: 0;
+}
+
+.gw-stats dt {
+  font-size: 13px;
+  color: var(--gw-on-surface-muted);
+}
+
+.gw-stats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.gw-feed-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gw-space-md);
+  margin-bottom: var(--gw-space-sm);
+}
+
+.gw-feed-head h3,
+.gw-feed-head p {
+  margin: 0;
+}
+
+.gw-avatar {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-full);
+  background: var(--gw-surface);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
