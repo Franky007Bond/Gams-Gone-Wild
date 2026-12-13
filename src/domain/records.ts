@@ -49,6 +49,15 @@ export interface MemberSettingsRow {
   updated_at: string;
 }
 
+/** Row of public.group_weekly_averages(): averages only, never a member (REQ-010, FR-4.12). */
+export interface GroupWeeklyAverageRow {
+  week_start: string;
+  avg_minutes: number | string;
+  avg_distance_km: number | string;
+  avg_ascent_m: number | string;
+  avg_load: number | string;
+}
+
 /** Row of the public.group_totals view. */
 export interface GroupTotalsRow {
   sessions: number;

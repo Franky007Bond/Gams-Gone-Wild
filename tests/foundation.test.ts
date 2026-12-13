@@ -35,7 +35,8 @@ describe("REQ-001 acceptance criteria", () => {
   });
 
   it("AC-01 Vitest enforces the 80% line coverage floor", () => {
-    expect(read("vitest.config.ts")).toMatch(/thresholds:\s*{\s*lines:\s*80\s*}/);
+    // The 80% line floor stays first; per-file 100% entries (AGENTS.md) may follow it.
+    expect(read("vitest.config.ts")).toMatch(/thresholds:\s*{\s*lines:\s*80\s*[,}]/);
   });
 
   it("AC-02 CI reports lint, typecheck, test, e2e, build, audit, and secret-scan jobs on pull requests", () => {
@@ -59,8 +60,15 @@ describe("REQ-001 acceptance criteria", () => {
         // (OD-003): they may call `@/server` commands, never vendor SDKs. Components under
         // `src/ui` may not import `@/server` at all.
         const isCommandBoundary = /(^|\/)(actions\.ts|route\.ts|page\.tsx)$/.test(f);
+        // The chart adapter (DR-5) is the one presentation module allowed to import the chart
+        // library; everything else must go through it.
+        const isChartAdapter = f.startsWith("src/ui/charts/");
         return importsOf(f)
-          .filter((i) => (!isCommandBoundary && i.startsWith("@/server")) || vendor.test(i))
+          .filter(
+            (i) =>
+              (!isCommandBoundary && i.startsWith("@/server")) ||
+              (vendor.test(i) && !(isChartAdapter && i === "recharts")),
+          )
           .map((i) => `${f} -> ${i}`);
       });
     expect(offenders).toEqual([]);

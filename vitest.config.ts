@@ -29,7 +29,11 @@ export default defineConfig({
       // AGENTS.md: at least 80% of lines overall. 100% paths (training load,
       // badge rules, import reader, authorization, ...) get per-path thresholds
       // in the issues that create them.
-      thresholds: { lines: 80 },
+      thresholds: {
+        lines: 80,
+        // AGENTS.md: 100% for training load and trend hints (REQ-010).
+        "src/domain/training.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+      },
     },
   },
 });
