@@ -53,11 +53,14 @@ describe("REQ-001 acceptance criteria", () => {
   it("AC-03 presentation code does not import server adapters or vendor SDKs (DR-1, DR-5)", () => {
     const offenders = [...sourceFiles("src/ui"), ...sourceFiles("src/app")]
       .filter((f) => !f.startsWith("src/app/api/"))
-      .flatMap((f) =>
-        importsOf(f)
-          .filter((i) => i.startsWith("@/server") || vendor.test(i))
-          .map((i) => `${f} -> ${i}`),
-      );
+      .flatMap((f) => {
+        // Server Actions (`actions.ts`) and Route Handlers (`route.ts`) are the application
+        // command boundary (OD-003): they may call `@/server` commands, never vendor SDKs.
+        const isCommandBoundary = /(^|\/)(actions|route)\.ts$/.test(f);
+        return importsOf(f)
+          .filter((i) => (!isCommandBoundary && i.startsWith("@/server")) || vendor.test(i))
+          .map((i) => `${f} -> ${i}`);
+      });
     expect(offenders).toEqual([]);
   });
 
