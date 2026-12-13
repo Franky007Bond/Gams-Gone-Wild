@@ -19,6 +19,10 @@ vi.mock("@/server/access/commands", () => ({ requireMember }));
 vi.mock("@/server/adapters/supabase-activities", () => ({ createActivityStore }));
 const goalEffects = vi.hoisted(() => vi.fn());
 vi.mock("@/server/goals/commands", () => ({ goalEffects }));
+const badgeEffects = vi.hoisted(() => vi.fn());
+vi.mock("@/server/badges/commands", () => ({ badgeEffects }));
+const challengeEffects = vi.hoisted(() => vi.fn());
+vi.mock("@/server/challenges/commands", () => ({ challengeEffects }));
 
 import {
   readOwnActivities,
@@ -65,6 +69,8 @@ beforeEach(() => {
   goalEffects.mockResolvedValue({
     afterChange: async () => ({ newBadges: [], goalReactions: [] }),
   });
+  badgeEffects.mockResolvedValue({ afterChange: async () => ({ newBadges: [] }) });
+  challengeEffects.mockResolvedValue({ afterChange: async () => ({ newBadges: [] }) });
 });
 
 describe("activity commands", () => {

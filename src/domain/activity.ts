@@ -42,10 +42,11 @@ export type ActivityFieldErrors = Partial<Record<ActivityField, ActivityFieldErr
 export type ParsedActivity =
   { ok: true; value: ActivityDraft } | { ok: false; errors: ActivityFieldErrors };
 
-/** A badge earned by one save. Filled in by the badge engine (REQ-012). */
+/** A badge earned by one save (REQ-012). `group` marks a badge the whole group earned. */
 export interface NewBadge {
   key: string;
   name: string;
+  group?: boolean;
 }
 
 /**

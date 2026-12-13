@@ -43,7 +43,7 @@ export interface ActivityChange {
  * The recalculation step that runs after every change and before the result returns (FR-2.18,
  * FR-5.1, ARCHITECTURE: Persistence and derived data). Analysis, goals, totals, and feed state
  * are derived on read, so they are current as soon as the change is stored. Badges are durable
- * awards and are written here; the badge engine (REQ-012) replaces the default below.
+ * awards and are written here; the badge engine (REQ-012) is wired in by the commands; the default below is for tests.
  */
 export interface ActivityEffects {
   afterChange(
@@ -52,7 +52,7 @@ export interface ActivityEffects {
   ): Promise<{ newBadges: NewBadge[]; goalReactions?: GoalReaction[] }>;
 }
 
-/** Default until REQ-012: nothing to award yet. */
+/** Does nothing; for tests and for callers with no recalculation to run. */
 export const noEffects: ActivityEffects = {
   afterChange: async () => ({ newBadges: [] }),
 };
@@ -112,8 +112,9 @@ async function recalculate(
     const result = await deps.effects.afterChange(userId, change);
     return { newBadges: result.newBadges, goalReactions: result.goalReactions ?? [] };
   } catch {
-    // The activity is saved and derived views are computed on read. Whether a failed badge
-    // award must roll the save back is decided with the badge engine (REQ-012).
+    // The activity is saved and derived views are computed on read. Badge awards are state-based
+    // and insert-only (REQ-012), so a failed award is not rolled back into the save: the next
+    // evaluation awards whatever is still missing, and nothing is duplicated.
     return { newBadges: [], goalReactions: [] };
   }
 }
