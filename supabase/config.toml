@@ -20,5 +20,6 @@ site_url = "http://localhost:3000"
 enable_signup = false
 
 [auth.email]
-enable_signup = false
+# Email provider must be on for password sign-in; public signup stays closed via [auth] enable_signup.
+enabled = true
 enable_confirmations = false
