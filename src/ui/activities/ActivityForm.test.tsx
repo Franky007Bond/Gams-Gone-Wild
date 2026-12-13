@@ -143,6 +143,7 @@ describe("activity form", () => {
       status: "saved",
       activity: view,
       newBadges: [{ key: "first_steps", name: "First Steps" }],
+      goalReactions: [],
     }));
     render(
       <ActivityForm
@@ -170,6 +171,7 @@ describe("activity form", () => {
       status: "saved",
       activity: view,
       newBadges: [],
+      goalReactions: [],
     }));
     render(<ActivityForm action={action} submitLabel="Save" continueLabel="Again" />);
     await fillRequiredAndSave();
@@ -177,6 +179,30 @@ describe("activity form", () => {
       expect(screen.getByText(text.activity.savedCelebration)).toBeInTheDocument(),
     );
     expect(screen.queryByText(text.activity.newBadges)).not.toBeInTheDocument();
+    expect(screen.queryByText(text.goals.reactions.half, { exact: false })).not.toBeInTheDocument();
+  });
+
+  it("REQ-011 AC-02 shows one Astro reaction for each goal milestone the save crossed", async () => {
+    const action = vi.fn(async (): Promise<ActivityFormState> => ({
+      status: "saved",
+      activity: view,
+      newBadges: [],
+      goalReactions: [
+        { goalId: "g1", metric: "hours", milestone: "reached" },
+        { goalId: "g2", metric: "sessions", milestone: "half" },
+      ],
+    }));
+    render(<ActivityForm action={action} submitLabel="Save" continueLabel="Again" />);
+    await fillRequiredAndSave();
+    await waitFor(() =>
+      expect(
+        screen.getByText(`${text.goals.metrics.hours}: ${text.goals.reactions.reached}`),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.getByText(`${text.goals.metrics.sessions}: ${text.goals.reactions.half}`),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(text.goals.reactions.exceeded, { exact: false })).toBeNull();
   });
 
   it("FR-2.10 pre-fills an existing activity for editing, including effort and only-totals", () => {

@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { text } from "@/ui/text";
+
+// REQ-011 AC-04, FR-4.19, DESIGN.md Voice: nothing a member can see around goals may shame,
+// guilt, or judge a week that fell short.
+const NEGATIVE =
+  /\b(miss(ed|es)?|fail(ed|s|ure)?|behind|short|lazy|slack(er|ing)?|disappoint\w*|guilt\w*|shame\w*|ashamed|should(n't| have)?|must|lose|lost|loser|worse|poor|bad|only)\b/i;
+
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (typeof value === "object" && value !== null) return Object.values(value).flatMap(strings);
+  return [];
+}
+
+describe("REQ-011 tone rules", () => {
+  it("AC-04 no goal text contains a negative, shaming, or guilt-inducing word", () => {
+    const all = strings(text.goals);
+    expect(all.length).toBeGreaterThan(20);
+    const offenders = all.filter((line) => NEGATIVE.test(line));
+    expect(offenders).toEqual([]);
+  });
+
+  it("AC-04 the tone check really catches negative wording (guards against a vacuous pass)", () => {
+    for (const line of [
+      "You missed your goal",
+      "You are behind this week",
+      "Goal failed",
+      "Try harder, you should have done more",
+    ]) {
+      expect(NEGATIVE.test(line), line).toBe(true);
+    }
+  });
+
+  it("AC-02 there is exactly one reaction line per milestone: 50%, 100%, and exceeded", () => {
+    expect(Object.keys(text.goals.reactions).sort()).toEqual(["exceeded", "half", "reached"]);
+  });
+
+  it("AC-04 the read model has no 'missed' state to render: reactions exist only for milestones reached", () => {
+    const domain = readFileSync(join(process.cwd(), "src/domain/goals.ts"), "utf8");
+    expect(domain).not.toMatch(/missed|failed|behind|overdue/i);
+    expect(domain).toMatch(/GoalReactionKey = "half" \| "reached" \| "exceeded"/);
+  });
+});

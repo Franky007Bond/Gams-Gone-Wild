@@ -49,7 +49,21 @@ export interface MemberSettingsRow {
   updated_at: string;
 }
 
-/** Row of public.group_weekly_averages(): averages only, never a member (REQ-010, FR-4.12). */
+export interface GoalRow {
+  id: string;
+  user_id: string;
+  metric: "hours" | "ascent" | "distance" | "sessions";
+  /** numeric(10, 2): the database client may return it as a string. */
+  target: number | string;
+  paused: boolean;
+  /** The highest milestone already announced, and the Monday of the week it belongs to. */
+  milestone_week: string | null;
+  milestone_level: number;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Row of public.group_weekly_averages():averages only, never a member (REQ-010, FR-4.12). */
 export interface GroupWeeklyAverageRow {
   week_start: string;
   avg_minutes: number | string;

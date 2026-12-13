@@ -6,7 +6,9 @@ import type { ActivityFormState, ActivityFormValues, DeleteFormState } from "@/d
 import type { OwnActivityView } from "@/domain/views";
 import { requireMember } from "@/server/access/commands";
 import { createActivityStore } from "@/server/adapters/supabase-activities";
+import { goalEffects } from "@/server/goals/commands";
 import {
+  combineEffects,
   createActivity,
   deleteActivity,
   getOwnActivity,
@@ -24,7 +26,8 @@ async function deps(): Promise<ActivityDeps> {
       getAll: () => store.getAll().map(({ name, value }) => ({ name, value })),
       set: (name, value, options) => store.set(name, value, options),
     }),
-    effects: noEffects,
+    // Goal reactions (REQ-011) first; the badge engine (REQ-012) joins this list.
+    effects: combineEffects(await goalEffects(), noEffects),
     now: () => new Date(),
   };
 }

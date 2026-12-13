@@ -17,6 +17,8 @@ const createActivityStore = vi.hoisted(() => vi.fn());
 vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
 vi.mock("@/server/access/commands", () => ({ requireMember }));
 vi.mock("@/server/adapters/supabase-activities", () => ({ createActivityStore }));
+const goalEffects = vi.hoisted(() => vi.fn());
+vi.mock("@/server/goals/commands", () => ({ goalEffects }));
 
 import {
   readOwnActivities,
@@ -60,6 +62,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   requireMember.mockResolvedValue(ME);
   createActivityStore.mockImplementation(() => store);
+  goalEffects.mockResolvedValue({
+    afterChange: async () => ({ newBadges: [], goalReactions: [] }),
+  });
 });
 
 describe("activity commands", () => {
@@ -78,7 +83,7 @@ describe("activity commands", () => {
     const result = await submitNewActivity(
       form({ ...goodFields, userId: "someone-else", user_id: "someone-else", imported: "true" }),
     );
-    expect(result).toMatchObject({ status: "saved", newBadges: [] });
+    expect(result).toMatchObject({ status: "saved", newBadges: [], goalReactions: [] });
     const [userId, draft, options] = store.insert.mock.calls[0] ?? [];
     expect(userId).toBe(ME.id);
     expect(draft).not.toHaveProperty("userId");

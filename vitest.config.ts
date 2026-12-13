@@ -33,6 +33,8 @@ export default defineConfig({
         lines: 80,
         // AGENTS.md: 100% for training load and trend hints (REQ-010).
         "src/domain/training.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        // AGENTS.md: 100% for goal progress (REQ-011).
+        "src/domain/goals.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
       },
     },
   },

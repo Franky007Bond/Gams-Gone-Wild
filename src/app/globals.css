@@ -762,3 +762,26 @@ a {
   text-align: left;
   border-bottom: 1px solid var(--gw-outline);
 }
+
+.gw-goals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gw-space-md);
+}
+
+.gw-goal progress {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  margin: var(--gw-space-sm) 0;
+}
+
+.gw-goal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gw-space-sm);
+}

@@ -9,6 +9,10 @@ export async function logActivityAction(
   formData: FormData,
 ): Promise<ActivityFormState> {
   const state = await submitNewActivity(formData);
-  if (state.status === "saved") revalidatePath("/activities");
+  if (state.status === "saved") {
+    revalidatePath("/activities");
+    // Home shows this week's goal progress (REQ-011).
+    revalidatePath("/");
+  }
   return state;
 }

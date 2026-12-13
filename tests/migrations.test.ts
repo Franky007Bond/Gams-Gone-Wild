@@ -140,6 +140,28 @@ describe("REQ-006 migrations (static checks, no database needed)", () => {
     );
   });
 
+  it("REQ-011 goals remember the announced milestone per week, within the allowed levels, and stay owner-only", () => {
+    // The first `alter table public.weekly_goals` is the RLS switch; find the column change.
+    const column = sqlNoComments.indexOf("add column milestone_week");
+    expect(column).toBeGreaterThanOrEqual(0);
+    const start = sqlNoComments.lastIndexOf("alter table public.weekly_goals", column);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const change = sqlNoComments.slice(start, sqlNoComments.indexOf(";", start));
+    expect(change).toMatch(/add column milestone_week date/);
+    expect(change).toMatch(
+      /add column milestone_level smallint not null default 0 check \(milestone_level between 0 and 3\)/,
+    );
+    // Goals stay private: own-row policies only, never a select-all policy, and no anon access.
+    expect(sqlNoComments).not.toMatch(
+      /create policy \w+ on public\.weekly_goals[^;]*using \(true\)/,
+    );
+    expect(sqlNoComments).toMatch(/weekly_goals_select_own on public\.weekly_goals/);
+    expect(tableBlock("weekly_goals")).toMatch(/unique \(user_id, metric\)/);
+    expect(tableBlock("weekly_goals")).toMatch(
+      /metric in \('hours', 'ascent', 'distance', 'sessions'\)/,
+    );
+  });
+
   it("SC-004 the service-role key is never exposed under a NEXT_PUBLIC_ name", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     expect(envExample).not.toMatch(/NEXT_PUBLIC_\w*(SERVICE|SECRET)/i);

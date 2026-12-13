@@ -16,6 +16,7 @@ export async function editActivityAction(
   if (state.status === "saved") {
     revalidatePath("/activities");
     revalidatePath(`/activities/${id}`);
+    revalidatePath("/");
   }
   return state;
 }
@@ -28,6 +29,7 @@ export async function deleteActivityAction(
   const state = await submitActivityDelete(id, formData);
   if (state.status === "deleted") {
     revalidatePath("/activities");
+    revalidatePath("/");
     redirect("/activities");
   }
   return state;
