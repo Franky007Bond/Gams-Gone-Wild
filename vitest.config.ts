@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
@@ -8,9 +8,13 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    environment: "jsdom",
+    // Plain Node by default: jsdom is heavy. Component tests opt in with a
+    // `// @vitest-environment jsdom` comment on the first line.
+    environment: "node",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    // Database tests need a running Supabase stack; they run via `pnpm test:db`.
+    exclude: [...configDefaults.exclude, "tests/db/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

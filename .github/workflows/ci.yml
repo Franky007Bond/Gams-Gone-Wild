@@ -97,6 +97,25 @@ jobs:
           node-version: 24
       - run: pnpm audit --audit-level=high
 
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The CLI is a pinned devDependency (see pnpm-lock.yaml), so CI matches local runs.
+      # Starts a local stack and applies supabase/migrations to a fresh database.
+      - run: pnpm supabase start
+      - run: pnpm test:db
+      - if: always()
+        run: pnpm supabase stop --no-backup
+
   secret-scan:
     runs-on: ubuntu-latest
     steps:

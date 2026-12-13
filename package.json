@@ -13,10 +13,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.117.3",
     "next": "^16.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -34,6 +37,7 @@
     "eslint-config-next": "^16.0.0",
     "jsdom": "^26.0.0",
     "prettier": "^3.5.0",
+    "supabase": "^3.6.0",
     "typescript": "~5.9.0",
     "vitest": "^5.1.2"
   }
