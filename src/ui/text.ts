@@ -217,6 +217,43 @@ export const text = {
       unavailable: "Astro tripped over a root and could not save that. Please try again.",
     },
   },
+  // Group feed, cheers, totals, and highlights (REQ-013). Astro lines are placeholders until the
+  // Astro message system (REQ-017) supplies the real ones (FR-12.1). The group celebrates effort and
+  // variety together: no ranking and no comparing people (FR-6.6), which tests/goal-tone checks.
+  feed: {
+    title: "Group feed",
+    homeTitle: "Recent activities",
+    openFeed: "Open the feed",
+    empty: "Nothing here yet. Be the first to log an activity and Astro will start the party.",
+    loading: "Astro could not load the feed right now. Please try again in a moment.",
+    summaryLoading: "Astro could not load the group totals right now.",
+    unknownMember: "A group member",
+    hiddenDetails: "Details hidden. Just the numbers are shared.",
+    totalsTitle: "Together this far",
+    totals: { time: "Training time", ascent: "Ascent", sessions: "Activities" },
+    highlightsTitle: "Group highlights",
+    highlightsEmpty: "Highlights appear once the group has a few weeks of activities. Keep going!",
+    variedWeek: "Most varied week",
+    variedWeekDetail: "different activity types across the group, week of",
+    comeback: "Biggest comeback",
+    comebackDetail: "more training time than the week before, week of",
+    cheerGroup: "Cheer this activity",
+    cheers: {
+      fist_bump: "Fist bump",
+      high_five: "High five",
+      flex: "Flex",
+    },
+    cheerCount: "cheers",
+    yourCheer: "Your cheer",
+    giveCheer: "Give a cheer",
+    changeCheer: "Change cheer",
+    removeCheer: "Remove my cheer",
+    ownActivity: "Your activity",
+    receivedCheers: "Cheers received",
+    errors: {
+      unavailable: "Astro tripped over a root and could not save that cheer. Please try again.",
+    },
+  },
   activity: {
     logTitle: "Log activity",
     listTitle: "Your activities",

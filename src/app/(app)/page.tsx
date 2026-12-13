@@ -3,10 +3,14 @@ import type { ChallengesView } from "@/domain/challenges";
 import type { GoalsView } from "@/domain/goals";
 import { readGroupBadgesIfSignedIn } from "@/server/badges/commands";
 import { readChallengesIfSignedIn } from "@/server/challenges/commands";
+import type { FeedItemView, GroupSummaryView } from "@/domain/feed";
 import { readGoalsIfSignedIn } from "@/server/goals/commands";
+import { readGroupSummaryIfSignedIn, readRecentFeedIfSignedIn } from "@/server/feed/commands";
 import { AstroMoment } from "@/ui/astro/AstroMoment";
 import { GroupBadges } from "@/ui/badges/GroupBadges";
 import { ChallengeCard } from "@/ui/challenges/ChallengeCards";
+import { FeedList } from "@/ui/feed/FeedList";
+import { GroupSummary } from "@/ui/feed/GroupSummary";
 import { GoalCards } from "@/ui/goals/GoalCards";
 import { text } from "@/ui/text";
 
@@ -26,10 +30,12 @@ async function attempt<T>(
 // are REQ-011 (FR-4.16), the group badges and challenge progress REQ-012 (FR-5.6, FR-4.21).
 // Without a session the shell shows none of these sections.
 export default async function HomePage() {
-  const [goals, badges, challenge] = await Promise.all([
+  const [goals, badges, challenge, summary, feed] = await Promise.all([
     attempt<GoalsView>(readGoalsIfSignedIn),
     attempt<GroupBadgeView[]>(readGroupBadgesIfSignedIn),
     attempt<ChallengesView>(readChallengesIfSignedIn),
+    attempt<GroupSummaryView>(readGroupSummaryIfSignedIn),
+    attempt<FeedItemView[]>(readRecentFeedIfSignedIn),
   ]);
 
   return (
@@ -52,6 +58,23 @@ export default async function HomePage() {
       {badges.failed ? (
         <p className="gw-message" role="status">
           {text.badges.loading}
+        </p>
+      ) : null}
+      {summary.value ? <GroupSummary summary={summary.value} /> : null}
+      {summary.failed ? (
+        <p className="gw-message" role="status">
+          {text.feed.summaryLoading}
+        </p>
+      ) : null}
+      {feed.value ? (
+        <section className="gw-stack" aria-labelledby="home-feed-title">
+          <h2 id="home-feed-title">{text.feed.homeTitle}</h2>
+          <FeedList items={feed.value} compact />
+        </section>
+      ) : null}
+      {feed.failed ? (
+        <p className="gw-message" role="status">
+          {text.feed.loading}
         </p>
       ) : null}
     </>

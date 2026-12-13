@@ -110,6 +110,21 @@ export interface GroupWeeklyAverageRow {
   avg_load: number | string;
 }
 
+/** Row of public.cheers. The reaction is stored as text and checked again when read. */
+export interface CheerRow {
+  activity_id: string;
+  user_id: string;
+  reaction: string;
+}
+
+/** Row of public.group_weekly_highlights(): one week of the whole group, never a member (REQ-013). */
+export interface GroupWeekRow {
+  week_start: string;
+  total_minutes: number | string;
+  activity_types: number | string;
+  active_members: number | string;
+}
+
 /** Row of the public.group_totals view. */
 export interface GroupTotalsRow {
   sessions: number;
