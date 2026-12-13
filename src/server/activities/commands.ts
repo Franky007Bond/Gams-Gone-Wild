@@ -6,6 +6,8 @@ import type { ActivityFormState, ActivityFormValues, DeleteFormState } from "@/d
 import type { OwnActivityView } from "@/domain/views";
 import { requireMember } from "@/server/access/commands";
 import { createActivityStore } from "@/server/adapters/supabase-activities";
+import { badgeEffects } from "@/server/badges/commands";
+import { challengeEffects } from "@/server/challenges/commands";
 import { goalEffects } from "@/server/goals/commands";
 import {
   combineEffects,
@@ -25,8 +27,8 @@ async function deps(): Promise<ActivityDeps> {
       getAll: () => store.getAll().map(({ name, value }) => ({ name, value })),
       set: (name, value, options) => store.set(name, value, options),
     }),
-    // Goal reactions (REQ-011) first; the badge engine (REQ-012) joins this list.
-    effects: combineEffects(await goalEffects(), noEffects),
+    // Order matters: the challenge step records a reached target before the badge step reads it.
+    effects: combineEffects(await challengeEffects(), await goalEffects(), await badgeEffects()),
     now: () => new Date(),
   };
 }

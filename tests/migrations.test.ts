@@ -162,6 +162,36 @@ describe("REQ-006 migrations (static checks, no database needed)", () => {
     );
   });
 
+  it("REQ-012 challenge progress returns group totals only and has no anon access", () => {
+    const start = sqlNoComments.indexOf("create function public.group_challenge_progress");
+    expect(start).toBeGreaterThanOrEqual(0);
+    const fn = sqlNoComments.slice(start, sqlNoComments.indexOf("$$;", start));
+    const returns = fn.slice(fn.indexOf("returns table"), fn.indexOf("language"));
+    // Output columns: four group totals. No user or member identity can be returned.
+    expect(returns).not.toMatch(/user|member|name/i);
+    expect(returns).toMatch(/sessions bigint/);
+    expect(returns).toMatch(/ascent_m bigint/);
+    expect(sqlNoComments).toMatch(
+      /revoke all on function public\.group_challenge_progress\(uuid\) from public, anon/,
+    );
+  });
+
+  it("REQ-012 replacing the challenge is one Organizer-checked function that runs as the caller", () => {
+    const start = sqlNoComments.indexOf("create function public.start_group_challenge");
+    expect(start).toBeGreaterThanOrEqual(0);
+    const fn = sqlNoComments.slice(start, sqlNoComments.indexOf("$$;", start));
+    expect(fn).toMatch(/security invoker/);
+    expect(fn).toMatch(/private\.is_organizer\(\)/);
+    // Ends the active challenge, then inserts, inside the one function (one transaction).
+    expect(fn.indexOf("status = 'ended'")).toBeGreaterThan(0);
+    expect(fn.indexOf("insert into public.group_challenges")).toBeGreaterThan(
+      fn.indexOf("status = 'ended'"),
+    );
+    expect(sqlNoComments).toMatch(
+      /revoke all on function public\.start_group_challenge\(text, numeric, date, date\) from public, anon/,
+    );
+  });
+
   it("SC-004 the service-role key is never exposed under a NEXT_PUBLIC_ name", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     expect(envExample).not.toMatch(/NEXT_PUBLIC_\w*(SERVICE|SECRET)/i);
