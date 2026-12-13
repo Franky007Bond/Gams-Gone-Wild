@@ -156,7 +156,7 @@ flowchart LR
 - **DR-6:** Analytics and error-reporting boundaries are defined by SC-006 and SC-007.
 - **DR-7:** Data flow is unidirectional: UI/input → application command → domain rule → persistence/integration → read model/result. No component may synchronously depend on a downstream component that depends back on it; circular dependencies are prohibited.
 - **DR-8:** Application and database authorization enforcement is defined by SC-001.
-- **DR-9:** Development tooling is pnpm, ESLint, Prettier, Vitest, React Testing Library, Playwright, and GitHub Actions; workflow rules live in `AGENTS.md`.
+- **DR-9:** Development tooling is pnpm, ESLint, Prettier, Vitest, React Testing Library, Playwright, the Supabase CLI, and GitHub Actions; workflow rules live in `AGENTS.md`. The Supabase CLI owns versioned SQL migrations in `supabase/migrations` and runs a local Supabase stack (Docker) so migrations and row-level policies are tested against real Postgres. It is a development and CI tool only and is not a runtime dependency.
 
 ### Open Questions
 
