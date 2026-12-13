@@ -506,13 +506,11 @@ describe("SC-018 member removal", () => {
       .limit(1)
       .single();
     expectOk(
-      await c.client
-        .from("cheers")
-        .insert({
-          activity_id: (bActivity.data as { id: string }).id,
-          user_id: c.id,
-          reaction: "clap",
-        }),
+      await c.client.from("cheers").insert({
+        activity_id: (bActivity.data as { id: string }).id,
+        user_id: c.id,
+        reaction: "clap",
+      }),
     );
     const suggestion = await admin
       .from("motivation_items")
