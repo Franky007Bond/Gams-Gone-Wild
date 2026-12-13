@@ -27,6 +27,77 @@ export const text = {
   },
   // Shell placeholder until the home screen requirement supplies real Astro lines (FR-12.1).
   homePlaceholder: "Astro is warming up the trail. Your home screen is on its way.",
+  // Progress screen (REQ-010). Astro lines are placeholders until the Astro message system
+  // (REQ-017) supplies the real ones (FR-12.1). Never shaming, never medical (FR-4.10, FR-4.11).
+  progress: {
+    title: "Progress",
+    rangeLabel: "Time range",
+    ranges: { "7d": "Last 7 days", "4w": "Last 4 weeks", all: "Since the start" },
+    metrics: {
+      sessions: "Sessions",
+      time: "Training time",
+      distance: "Distance",
+      ascent: "Ascent",
+    },
+    charts: {
+      daily: "per day",
+      weekly: "per week",
+      time: "Training time",
+      distance: "Distance",
+      ascent: "Ascent",
+      weekOf: "Week of",
+    },
+    sharesTitle: "Where your time went",
+    sharesOfTime: "of training time",
+    load: {
+      title: "Training load this week",
+      explain:
+        "Load is minutes times effort, added up for the week. Astro compares it with the average of your previous weeks.",
+      value: "Load this week",
+      baseline: "Your usual week",
+      weeksUsed: "Based on your previous",
+      weeksUnit: "weeks",
+      weekUnit: "week",
+      estimated: "Includes sessions without effort, counted as a 5.",
+      labels: { light: "Light week", steady: "Steady week", strong: "Strong week" },
+      percentOf: "of your usual week",
+    },
+    trend: {
+      gentle:
+        "Your load is climbing this week. Astro suggests building up gently and noticing how your body feels.",
+      strong:
+        "That is a big jump from your usual week. Astro suggests easing the next sessions so your body can catch up.",
+      disclaimer: "This is a rule of thumb, not medical advice.",
+    },
+    comments: {
+      first_week:
+        "First weeks on the trail! Astro will compare your weeks once there is a bit more history.",
+      light: "A lighter week. Rest is part of training, and Astro is happy you are here.",
+      steady: "Steady as a chamois. Astro likes this rhythm.",
+      strong: "A strong week! Astro is impressed.",
+    },
+    empty: {
+      no_activities:
+        "Nothing here yet. Log your first activity and Astro will start drawing your trail.",
+      none_in_range:
+        "A quiet stretch. Pick a longer range, or log a session and Astro will fill this in.",
+    },
+    comparison: {
+      title: "Compare with the group",
+      explain: "See your weekly totals next to the group average. No individuals are shown.",
+      toggle: "Show group comparison",
+      save: "Save",
+      saved: "Saved.",
+      unavailable: "Astro tripped over a root and could not save that. Please try again.",
+      week: "Week",
+      you: "You",
+      group: "Group average",
+      load: "Load",
+      noAverage: "Not enough group data yet",
+      none: "Astro needs a few more active members before an average can be shown.",
+      off: "The comparison is off. Turn it on to see how your weeks sit next to the group average.",
+    },
+  },
   activity: {
     logTitle: "Log activity",
     listTitle: "Your activities",

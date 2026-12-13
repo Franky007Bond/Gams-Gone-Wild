@@ -124,6 +124,22 @@ describe("REQ-006 migrations (static checks, no database needed)", () => {
     expect(sqlNoComments).not.toMatch(/create policy \w+ on public\.recap_sent/i);
   });
 
+  it("REQ-010 group averages are defined by a function that returns no member and has no anon access", () => {
+    const start = sqlNoComments.indexOf("create function public.group_weekly_averages");
+    expect(start).toBeGreaterThanOrEqual(0);
+    const fn = sqlNoComments.slice(start, sqlNoComments.indexOf("$$;", start));
+    // Output columns: the week and four averages. No user or member identity can be returned.
+    const returns = fn.slice(fn.indexOf("returns table"), fn.indexOf("language"));
+    expect(returns).not.toMatch(/user|member|name/i);
+    expect(returns).toMatch(/week_start date/);
+    // Only the caller's own switch opens it, and weeks with fewer than 3 members stay hidden.
+    expect(fn).toMatch(/s\.group_comparison/);
+    expect(fn).toMatch(/having count\(\*\) >= 3/);
+    expect(sqlNoComments).toMatch(
+      /revoke all on function public\.group_weekly_averages\(date, date\) from public, anon/,
+    );
+  });
+
   it("SC-004 the service-role key is never exposed under a NEXT_PUBLIC_ name", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     expect(envExample).not.toMatch(/NEXT_PUBLIC_\w*(SERVICE|SECRET)/i);

@@ -693,3 +693,72 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Progress screen (REQ-010). Values and labels are always text; colour is never the only cue. */
+.gw-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--gw-space-md);
+  margin: 0;
+}
+
+.gw-metrics dt {
+  color: var(--gw-on-surface-muted);
+}
+
+.gw-metrics dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.gw-chart {
+  margin: 0;
+}
+
+.gw-chart-plot {
+  height: 160px;
+}
+
+.gw-chart-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gw-space-sm) var(--gw-space-md);
+  list-style: none;
+  margin: var(--gw-space-sm) 0 0;
+  padding: 0;
+}
+
+.gw-shares {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gw-space-md);
+}
+
+.gw-shares progress {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+}
+
+.gw-trend {
+  border-left: 6px solid var(--gw-sunrise-orange);
+}
+
+.gw-table-wrap {
+  overflow-x: auto;
+}
+
+.gw-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gw-table th,
+.gw-table td {
+  padding: var(--gw-space-sm);
+  text-align: left;
+  border-bottom: 1px solid var(--gw-outline);
+}
