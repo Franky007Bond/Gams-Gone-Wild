@@ -1,0 +1,162 @@
+// Application rules for member-owned activities (REQ-007; FR-2.2-FR-2.18; SC-001, SC-002).
+// Depends only on the ports below, never on Supabase or Next.js types (DR-2, DR-5). The member
+// id always comes from the verified session; nothing in the input can change who owns what.
+import {
+  isActivityId,
+  parseActivityInput,
+  utcDate,
+  type ActivityDraft,
+  type ActivityFieldErrors,
+  type NewBadge,
+} from "@/domain/activity";
+import { toOwnActivityView } from "@/domain/mappers";
+import type { ActivityRow } from "@/domain/records";
+import type { OwnActivityView } from "@/domain/views";
+import type { SessionUser } from "@/server/access/service";
+
+/**
+ * Persistence for activities. Every method is scoped to `userId`, so another member's activity
+ * is indistinguishable from a missing one (FR-2.13). The Supabase adapter also runs under the
+ * member's own session, so row-level policies enforce the same rule independently (SC-001).
+ */
+export interface ActivityStore {
+  insert(
+    userId: string,
+    draft: ActivityDraft,
+    options: { imported: boolean },
+  ): Promise<ActivityRow>;
+  /** Changes the member-editable fields only; the imported marker is kept (FR-2.15). */
+  update(userId: string, id: string, draft: ActivityDraft): Promise<ActivityRow | null>;
+  remove(userId: string, id: string): Promise<boolean>;
+  get(userId: string, id: string): Promise<ActivityRow | null>;
+  /** Newest first. */
+  listOwn(userId: string): Promise<ActivityRow[]>;
+}
+
+export interface ActivityChange {
+  kind: "created" | "updated" | "deleted";
+  activityId: string;
+}
+
+/**
+ * The recalculation step that runs after every change and before the result returns (FR-2.18,
+ * FR-5.1, ARCHITECTURE: Persistence and derived data). Analysis, goals, totals, and feed state
+ * are derived on read, so they are current as soon as the change is stored. Badges are durable
+ * awards and are written here; the badge engine (REQ-012) replaces the default below.
+ */
+export interface ActivityEffects {
+  afterChange(userId: string, change: ActivityChange): Promise<{ newBadges: NewBadge[] }>;
+}
+
+/** Default until REQ-012: nothing to award yet. */
+export const noEffects: ActivityEffects = {
+  afterChange: async () => ({ newBadges: [] }),
+};
+
+export interface ActivityDeps {
+  store: ActivityStore;
+  effects: ActivityEffects;
+  now: () => Date;
+}
+
+export type SaveResult =
+  | { status: "saved"; activity: OwnActivityView; newBadges: NewBadge[] }
+  | { status: "invalid"; errors: ActivityFieldErrors }
+  | { status: "not_found" }
+  | { status: "unavailable" };
+
+export type DeleteResult =
+  | { status: "deleted" }
+  | { status: "confirmation_required" }
+  | { status: "not_found" }
+  | { status: "unavailable" };
+
+/** Runs the recalculation. A failure here must not hide a change that is already stored. */
+async function recalculate(
+  deps: ActivityDeps,
+  userId: string,
+  change: ActivityChange,
+): Promise<NewBadge[]> {
+  try {
+    return (await deps.effects.afterChange(userId, change)).newBadges;
+  } catch {
+    // The activity is saved and derived views are computed on read. Whether a failed badge
+    // award must roll the save back is decided with the badge engine (REQ-012).
+    return [];
+  }
+}
+
+/** FR-2.2-FR-2.9, FR-2.16, FR-2.17: log a new manual activity for the signed-in member. */
+export async function createActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  input: unknown,
+): Promise<SaveResult> {
+  const parsed = parseActivityInput(input, utcDate(deps.now()));
+  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
+  try {
+    const row = await deps.store.insert(member.id, parsed.value, { imported: false });
+    const newBadges = await recalculate(deps, member.id, { kind: "created", activityId: row.id });
+    return { status: "saved", activity: toOwnActivityView(row), newBadges };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+/** FR-2.10, FR-2.13, FR-2.15, FR-2.18: edit the member's own activity (imported ones too). */
+export async function updateActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  id: unknown,
+  input: unknown,
+): Promise<SaveResult> {
+  if (!isActivityId(id)) return { status: "not_found" };
+  const parsed = parseActivityInput(input, utcDate(deps.now()));
+  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
+  try {
+    const row = await deps.store.update(member.id, id, parsed.value);
+    if (!row) return { status: "not_found" };
+    const newBadges = await recalculate(deps, member.id, { kind: "updated", activityId: row.id });
+    return { status: "saved", activity: toOwnActivityView(row), newBadges };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+/** FR-2.11, FR-2.12, FR-2.13, FR-2.18: delete the member's own activity, only once confirmed. */
+export async function deleteActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  input: { id: unknown; confirmed: unknown },
+): Promise<DeleteResult> {
+  if (!isActivityId(input.id)) return { status: "not_found" };
+  // Anything other than an explicit true means the member has not confirmed (AC-05).
+  if (input.confirmed !== true) return { status: "confirmation_required" };
+  try {
+    const removed = await deps.store.remove(member.id, input.id);
+    if (!removed) return { status: "not_found" };
+    await recalculate(deps, member.id, { kind: "deleted", activityId: input.id });
+    return { status: "deleted" };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
+/** One of the member's own activities, or null when it does not exist or is not theirs. */
+export async function getOwnActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  id: unknown,
+): Promise<OwnActivityView | null> {
+  if (!isActivityId(id)) return null;
+  const row = await deps.store.get(member.id, id);
+  return row ? toOwnActivityView(row) : null;
+}
+
+/** The member's own activities, newest first. */
+export async function listOwnActivities(
+  deps: ActivityDeps,
+  member: SessionUser,
+): Promise<OwnActivityView[]> {
+  return (await deps.store.listOwn(member.id)).map(toOwnActivityView);
+}
