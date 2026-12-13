@@ -234,6 +234,179 @@ a {
   font-weight: 400;
 }
 
+.gw-field textarea {
+  display: block;
+  width: 100%;
+  margin-top: var(--gw-space-xs);
+  padding: 12px;
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-container);
+  color: var(--gw-on-surface);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.gw-field-error {
+  margin: calc(var(--gw-space-xs) * -1) 0 var(--gw-space-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gw-field-error::before {
+  content: "Check this: ";
+}
+
+.gw-hint {
+  margin: 0 0 var(--gw-space-sm);
+  font-size: 14px;
+  color: var(--gw-on-surface-muted);
+}
+
+.gw-fieldset {
+  margin: 0 0 var(--gw-space-md);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.gw-fieldset legend {
+  padding: 0;
+  margin-bottom: var(--gw-space-sm);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Choice chips: a visible label and a check mark, so selection never relies on color alone. */
+.gw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gw-space-sm);
+}
+
+.gw-chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.gw-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gw-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--gw-space-md);
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-full);
+  background: var(--gw-surface-container);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gw-chip--number span {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
+}
+
+.gw-chip input:checked + span {
+  border-color: var(--gw-on-surface);
+  background: var(--gw-primary);
+  color: var(--gw-on-primary);
+}
+
+.gw-chip input:checked + span::before {
+  content: "\2713\00a0";
+}
+
+.gw-chip--number input:checked + span::before {
+  content: none;
+}
+
+.gw-chip input:focus-visible + span {
+  outline: 2px solid var(--gw-focus);
+  outline-offset: 2px;
+}
+
+.gw-details {
+  margin: 0 0 var(--gw-space-md);
+}
+
+.gw-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--gw-space-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gw-check {
+  display: flex;
+  align-items: center;
+  gap: var(--gw-space-sm);
+  min-height: 44px;
+  margin-bottom: var(--gw-space-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gw-check input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.gw-stack {
+  display: grid;
+  gap: var(--gw-space-md);
+}
+
+.gw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gw-space-sm);
+}
+
+.gw-list {
+  display: grid;
+  gap: var(--gw-space-md);
+  margin: 0 0 var(--gw-space-lg);
+  padding: 0;
+  list-style: none;
+}
+
+.gw-list h2 {
+  margin-bottom: var(--gw-space-xs);
+  font-size: 18px;
+}
+
+.gw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gw-space-xs);
+  margin: var(--gw-space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gw-tag {
+  padding: 2px var(--gw-space-sm);
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-full);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .gw-message {
   margin: var(--gw-space-md) 0 0;
   padding: var(--gw-space-md);
