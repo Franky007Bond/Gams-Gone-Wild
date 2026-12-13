@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RootLayout, { metadata, viewport } from "./layout";
 import HomePage from "./(app)/page";
@@ -7,15 +8,67 @@ import MorePage from "./(app)/more/page";
 import AppLayout from "./(app)/layout";
 import { PublicFrame } from "@/ui/shell/PublicFrame";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const readOwnGoals = vi.hoisted(() => vi.fn());
 
-afterEach(cleanup);
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock("@/server/goals/commands", () => ({ readOwnGoals }));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 describe("application shell routes", () => {
-  it("AC-01 home page renders the app heading and the Astro placeholder", () => {
-    render(<HomePage />);
+  it("AC-01 home page renders the app heading and the Astro placeholder", async () => {
+    readOwnGoals.mockResolvedValue({ weekStart: "2026-12-14", weekEnd: "2026-12-20", goals: [] });
+    render(await HomePage());
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Astro/ })).toHaveAttribute("data-astro", "placeholder");
+    expect(screen.getAllByRole("img", { name: /Astro/ })[0]).toHaveAttribute(
+      "data-astro",
+      "placeholder",
+    );
+  });
+
+  it("REQ-011 home shows the goal cards when goals load", async () => {
+    readOwnGoals.mockResolvedValue({
+      weekStart: "2026-12-14",
+      weekEnd: "2026-12-20",
+      goals: [
+        {
+          id: "g",
+          metric: "sessions",
+          paused: false,
+          target: 3,
+          current: 1,
+          percent: 33,
+          level: 0,
+        },
+      ],
+    });
+    render(await HomePage());
+    expect(screen.getByRole("heading", { name: "Your week" })).toBeInTheDocument();
+    expect(screen.getByText(/1 of 3 · 33% of your goal/)).toBeInTheDocument();
+  });
+
+  it("REQ-011 home still renders, with a gentle note, when goals cannot be loaded", async () => {
+    readOwnGoals.mockRejectedValue(new Error("db down: secret"));
+    render(await HomePage());
+    expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("could not load your goals");
+    expect(document.body.textContent).not.toContain("secret");
+  });
+
+  it("REQ-011 home lets a sign-in redirect through instead of swallowing it", async () => {
+    const redirect = Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: "NEXT_REDIRECT;/sign-in",
+    });
+    readOwnGoals.mockRejectedValue(redirect);
+    await expect(HomePage()).rejects.toBe(redirect);
   });
 
   it("AC-01 root layout declares an English document and the app title", () => {

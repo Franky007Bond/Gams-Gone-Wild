@@ -9,6 +9,7 @@ import {
   type ActivityFieldErrors,
   type NewBadge,
 } from "@/domain/activity";
+import type { GoalReaction } from "@/domain/goals";
 import { toOwnActivityView } from "@/domain/mappers";
 import type { ActivityRow } from "@/domain/records";
 import type { OwnActivityView } from "@/domain/views";
@@ -45,13 +46,38 @@ export interface ActivityChange {
  * awards and are written here; the badge engine (REQ-012) replaces the default below.
  */
 export interface ActivityEffects {
-  afterChange(userId: string, change: ActivityChange): Promise<{ newBadges: NewBadge[] }>;
+  afterChange(
+    userId: string,
+    change: ActivityChange,
+  ): Promise<{ newBadges: NewBadge[]; goalReactions?: GoalReaction[] }>;
 }
 
 /** Default until REQ-012: nothing to award yet. */
 export const noEffects: ActivityEffects = {
   afterChange: async () => ({ newBadges: [] }),
 };
+
+/**
+ * Runs several recalculation steps (goal reactions, badges) and merges what they return. One step
+ * failing never hides what the others produced or the change that is already stored.
+ */
+export function combineEffects(...steps: ActivityEffects[]): ActivityEffects {
+  return {
+    async afterChange(userId, change) {
+      const merged = { newBadges: [] as NewBadge[], goalReactions: [] as GoalReaction[] };
+      for (const step of steps) {
+        try {
+          const result = await step.afterChange(userId, change);
+          merged.newBadges.push(...result.newBadges);
+          merged.goalReactions.push(...(result.goalReactions ?? []));
+        } catch {
+          // Derived views are computed on read; the next change recalculates.
+        }
+      }
+      return merged;
+    },
+  };
+}
 
 export interface ActivityDeps {
   store: ActivityStore;
@@ -60,7 +86,12 @@ export interface ActivityDeps {
 }
 
 export type SaveResult =
-  | { status: "saved"; activity: OwnActivityView; newBadges: NewBadge[] }
+  | {
+      status: "saved";
+      activity: OwnActivityView;
+      newBadges: NewBadge[];
+      goalReactions: GoalReaction[];
+    }
   | { status: "invalid"; errors: ActivityFieldErrors }
   | { status: "not_found" }
   | { status: "unavailable" };
@@ -76,13 +107,14 @@ async function recalculate(
   deps: ActivityDeps,
   userId: string,
   change: ActivityChange,
-): Promise<NewBadge[]> {
+): Promise<{ newBadges: NewBadge[]; goalReactions: GoalReaction[] }> {
   try {
-    return (await deps.effects.afterChange(userId, change)).newBadges;
+    const result = await deps.effects.afterChange(userId, change);
+    return { newBadges: result.newBadges, goalReactions: result.goalReactions ?? [] };
   } catch {
     // The activity is saved and derived views are computed on read. Whether a failed badge
     // award must roll the save back is decided with the badge engine (REQ-012).
-    return [];
+    return { newBadges: [], goalReactions: [] };
   }
 }
 
@@ -96,8 +128,8 @@ export async function createActivity(
   if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
   try {
     const row = await deps.store.insert(member.id, parsed.value, { imported: false });
-    const newBadges = await recalculate(deps, member.id, { kind: "created", activityId: row.id });
-    return { status: "saved", activity: toOwnActivityView(row), newBadges };
+    const effects = await recalculate(deps, member.id, { kind: "created", activityId: row.id });
+    return { status: "saved", activity: toOwnActivityView(row), ...effects };
   } catch {
     return { status: "unavailable" };
   }
@@ -116,8 +148,8 @@ export async function updateActivity(
   try {
     const row = await deps.store.update(member.id, id, parsed.value);
     if (!row) return { status: "not_found" };
-    const newBadges = await recalculate(deps, member.id, { kind: "updated", activityId: row.id });
-    return { status: "saved", activity: toOwnActivityView(row), newBadges };
+    const effects = await recalculate(deps, member.id, { kind: "updated", activityId: row.id });
+    return { status: "saved", activity: toOwnActivityView(row), ...effects };
   } catch {
     return { status: "unavailable" };
   }

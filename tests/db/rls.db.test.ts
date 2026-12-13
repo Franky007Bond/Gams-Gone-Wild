@@ -274,6 +274,32 @@ describe("SC-001 goals and challenges", () => {
     );
   });
 
+  it("REQ-011 another member cannot change, pause, or remove a goal, or touch its milestone", async () => {
+    expectNoRows(
+      await b.client
+        .from("weekly_goals")
+        .update({ paused: true, target: 99, milestone_week: "2026-12-14", milestone_level: 3 })
+        .eq("user_id", a.id)
+        .select(),
+    );
+    expectNoRows(await b.client.from("weekly_goals").delete().eq("user_id", a.id).select());
+    const own = await a.client.from("weekly_goals").select("paused, target").eq("user_id", a.id);
+    expect(own.data?.[0]).toMatchObject({ paused: false });
+  });
+
+  it("REQ-011 milestone levels outside 0-3 are refused, and a goal has one row per metric", async () => {
+    expectError(
+      await a.client
+        .from("weekly_goals")
+        .update({ milestone_level: 4 })
+        .eq("user_id", a.id)
+        .select(),
+    );
+    expectError(
+      await a.client.from("weekly_goals").insert({ user_id: a.id, metric: "sessions", target: 5 }),
+    );
+  });
+
   it("SC-001 only Organizers manage challenges, and only one can be active (FR-4.20)", async () => {
     const challenge = {
       metric: "ascent",

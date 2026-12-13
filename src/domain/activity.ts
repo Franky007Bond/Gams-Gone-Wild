@@ -2,6 +2,7 @@
 // untrusted and is validated here before any persistence call. Identity, ownership, and the
 // imported marker are never part of the input; the server supplies them.
 import { isActivityType, type ActivityType } from "./activity-types";
+import type { GoalReaction } from "./goals";
 import type { OwnActivityView } from "./views";
 
 // Bounds the specification states: duration is a positive whole number of minutes, distance and
@@ -56,7 +57,12 @@ export type ActivityFormValues = Partial<Record<ActivityField | "onlyTotals", st
 /** What the activity form shows after a command. Carries no raw rows (SC-003). */
 export type ActivityFormState =
   | { status: "idle" }
-  | { status: "saved"; activity: OwnActivityView; newBadges: NewBadge[] }
+  | {
+      status: "saved";
+      activity: OwnActivityView;
+      newBadges: NewBadge[];
+      goalReactions: GoalReaction[];
+    }
   | { status: "invalid"; errors: ActivityFieldErrors; values: ActivityFormValues }
   | { status: "unavailable"; values: ActivityFormValues }
   | { status: "not_found" };

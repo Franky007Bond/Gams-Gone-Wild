@@ -68,6 +68,12 @@ function ActivityFields({ action, initial, submitLabel, onContinue, continueLabe
     return (
       <div className="gw-stack">
         <AstroMoment message={text.activity.savedCelebration} />
+        {state.goalReactions.map((reaction) => (
+          <AstroMoment
+            key={`${reaction.goalId}-${reaction.milestone}`}
+            message={`${text.goals.metrics[reaction.metric]}: ${text.goals.reactions[reaction.milestone]}`}
+          />
+        ))}
         {state.newBadges.length > 0 ? (
           <section className="gw-card" aria-labelledby="new-badges-title">
             <h2 id="new-badges-title">{text.activity.newBadges}</h2>

@@ -98,6 +98,53 @@ export const text = {
       off: "The comparison is off. Turn it on to see how your weeks sit next to the group average.",
     },
   },
+  // Weekly goals (REQ-011). Astro lines are placeholders until the Astro message system (REQ-017)
+  // supplies the real ones (FR-12.1). Never shaming: no line here may judge a week that fell short
+  // (FR-4.19), which tests/goal-tone checks.
+  goals: {
+    title: "Weekly goals",
+    homeTitle: "Your week",
+    weekRange: "Monday to Sunday",
+    metrics: { hours: "Hours", ascent: "Ascent", distance: "Distance", sessions: "Sessions" },
+    units: { hours: "h", ascent: "m", distance: "km", sessions: "sessions" },
+    of: "of",
+    percentLabel: "of your goal",
+    progressLabel: "Progress for",
+    paused: "Paused",
+    pausedNote: "Paused. Resume whenever you like.",
+    emptyHome: "No weekly goal yet. Set one if you like; Astro is happy either way.",
+    emptyManage: "No goals yet. Pick something that feels good for a week.",
+    setGoal: "Set a goal",
+    manage: "Manage goals",
+    backHome: "Back to home",
+    explain:
+      "Goals count Monday to Sunday. Change, pause, or remove one whenever you like. Your activities always stay.",
+    form: {
+      title: "Set or change a goal",
+      metric: "What to count",
+      target: "Target per week",
+      hint: "Hours and kilometres can have one decimal. Ascent is in metres. Picking something you already have changes its target.",
+      save: "Save goal",
+      saved: "Goal saved. Astro has it on the trail map.",
+    },
+    actions: { pause: "Pause", resume: "Resume", remove: "Remove" },
+    removeNote: "Removing a goal keeps all your activities.",
+    reactions: {
+      half: "Halfway there! Astro is cheering you on.",
+      reached: "Goal reached! Astro is doing a happy lap.",
+      exceeded: "You went past your goal! Astro is thrilled.",
+    },
+    reactionsTitle: "Goal progress",
+    errors: {
+      required: "Please fill this in.",
+      invalid: "That does not look right. Please check it.",
+      outOfRange: "That number is outside the allowed range.",
+      form: "Please check the highlighted fields.",
+      unavailable: "Astro tripped over a root and could not save that. Please try again.",
+      loading: "Astro could not load your goals just now. Please try again in a moment.",
+      notFound: "Astro could not find that goal.",
+    },
+  },
   activity: {
     logTitle: "Log activity",
     listTitle: "Your activities",
