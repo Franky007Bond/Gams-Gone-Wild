@@ -56,10 +56,10 @@ describe("REQ-001 acceptance criteria", () => {
       .filter((f) => !f.startsWith("src/app/api/"))
       .flatMap((f) => {
         // Server Actions (`actions.ts`), Route Handlers (`route.ts`), and Server Component pages
-        // (`page.tsx`, which read through the same commands) are the application boundary
+        // (`page.tsx` and the signed-in `layout.tsx`, which read through the same commands) are the application boundary
         // (OD-003): they may call `@/server` commands, never vendor SDKs. Components under
         // `src/ui` may not import `@/server` at all.
-        const isCommandBoundary = /(^|\/)(actions\.ts|route\.ts|page\.tsx)$/.test(f);
+        const isCommandBoundary = /(^|\/)(actions\.ts|route\.ts|page\.tsx|layout\.tsx)$/.test(f);
         // The chart adapter (DR-5) is the one presentation module allowed to import the chart
         // library; everything else must go through it.
         const isChartAdapter = f.startsWith("src/ui/charts/");

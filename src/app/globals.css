@@ -417,6 +417,14 @@ a {
   line-height: 1.45;
 }
 
+/* A placeholder block (for example the unapproved privacy note): a dashed outline, so it reads as
+   provisional without relying on color. */
+.gw-note {
+  padding: var(--gw-space-md);
+  border: 2px dashed var(--gw-outline);
+  border-radius: var(--gw-radius-md);
+}
+
 /* ---------- Cards ---------- */
 
 .gw-card {

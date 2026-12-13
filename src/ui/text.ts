@@ -312,4 +312,72 @@ export const text = {
       notFound: "Astro could not find that activity.",
     },
   },
+  // First-time setup and Settings (REQ-004; FR-1.7-FR-1.10, FR-1.12). The privacy note is a
+  // clearly marked placeholder until the owner approves the wording (OD-010, FR-1.9): launch stays
+  // gated on that approval. Its bullet points cover the topics FR-1.9 requires, without final copy.
+  setup: {
+    title: "Welcome to the group",
+    intro:
+      "Two quick things, then you are in: pick a name and an avatar, and read the privacy note.",
+    nameLabel: "Display name",
+    nameHint: "Other members see this name and your avatar in the feed.",
+    avatarLegend: "Avatar",
+    avatarHint: "Pick one. You can change it later in Settings.",
+    avatarOption: "Avatar",
+    emailLegend: "Weekly email (optional)",
+    emailLabel: "Send me a short recap on Sundays",
+    emailHint: "You can skip this and change your mind later in Settings.",
+    submit: "Save and continue",
+    privacy: {
+      title: "Privacy note",
+      placeholderBadge: "Placeholder",
+      placeholderNotice:
+        "This is a placeholder. The final privacy wording is still to be approved and must be in place before launch.",
+      topics: [
+        "What we collect: your activities, effort, notes, display name, and email.",
+        "Why: to support the group's trek training.",
+        "Where it is stored: in the European Union.",
+        "Who sees what: other members see your activities, unless you hide the details as only totals; Organizers see anonymous group counts, never your effort or notes.",
+        "Counting visits: anonymous and without cookies.",
+        "Videos: YouTube loads only after you tap play.",
+        "How long: until you delete your account or an Organizer removes you.",
+        "Your rights: export your data or delete your account in Settings. Deleting your account withdraws your consent.",
+        "Contact: to be added with the final wording.",
+      ],
+      acknowledge: "I have read the privacy note and I agree",
+    },
+    errors: {
+      required: "Please fill this in.",
+      tooLong: "That is a bit long. Please shorten it.",
+      invalid: "That does not look right. Please check it.",
+      privacy: "Please tick the box to continue. We need your OK to store your training data.",
+      form: "Please check the highlighted fields.",
+      unavailable: "Astro tripped over a root and could not save that. Please try again.",
+    },
+    next: {
+      title: "Anything else for now?",
+      intro: "Both steps are optional. Skip either one and add it later.",
+      goalTitle: "Set a weekly goal",
+      installTitle: "Add the app to your home screen",
+      installBody:
+        "In your browser menu, choose Add to Home Screen (on iPhone: Share, then Add to Home Screen) to open the app like any other.",
+      skipStep: "Skip for now",
+      done: "Go to the app",
+    },
+  },
+  settings: {
+    title: "Settings",
+    explain: "Changes here only affect your own profile.",
+    profileLegend: "Your profile",
+    preferencesLegend: "Preferences",
+    weeklyEmail: "Weekly email recap on Sundays",
+    quietAstro: "Quiet Astro: fewer messages and small, silent celebrations",
+    quietAstroHint: "Errors and confirmations always stay.",
+    groupComparison: "Show my weekly totals next to the group average",
+    groupComparisonHint: "Individuals are never shown in that comparison.",
+    save: "Save settings",
+    saved: "Saved.",
+    setupFirst: "Please finish setting up your profile first.",
+    setupLink: "Finish setup",
+  },
 } as const;

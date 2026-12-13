@@ -9,8 +9,10 @@ import AppLayout from "./(app)/layout";
 import { PublicFrame } from "@/ui/shell/PublicFrame";
 
 const readGoalsIfSignedIn = vi.hoisted(() => vi.fn());
+const needsSetup = vi.hoisted(() => vi.fn(async () => false));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", redirect: vi.fn() }));
+vi.mock("@/server/profile/commands", () => ({ needsSetup }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
@@ -89,8 +91,8 @@ describe("application shell routes", () => {
     expect(viewport.colorScheme).toBe("light dark");
   });
 
-  it("AC-01 signed-in screens are framed by the shell with phone and desktop navigation", () => {
-    const { container } = render(AppLayout({ children: <p>inside</p> }));
+  it("AC-01 signed-in screens are framed by the shell with phone and desktop navigation", async () => {
+    const { container } = render(await AppLayout({ children: <p>inside</p> }));
     expect(container.querySelectorAll("nav")).toHaveLength(2);
     expect(screen.getByRole("main")).toHaveTextContent("inside");
   });
