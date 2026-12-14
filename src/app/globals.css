@@ -435,6 +435,12 @@ a {
   color: var(--gw-on-surface);
 }
 
+/* File import drop target (REQ-009). The dashed outline marks a drop, not just color. */
+.gw-dropzone[data-dragging] {
+  border-style: dashed;
+  background: var(--gw-surface);
+}
+
 /* Single centred card used by the signed-out screens. */
 .gw-public {
   display: grid;

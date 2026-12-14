@@ -9,6 +9,7 @@ import {
   type ActivityFieldErrors,
   type NewBadge,
 } from "@/domain/activity";
+import { isPossibleDuplicate } from "@/domain/duplicates";
 import type { GoalReaction } from "@/domain/goals";
 import { toOwnActivityView } from "@/domain/mappers";
 import type { ActivityRow } from "@/domain/records";
@@ -119,21 +120,60 @@ async function recalculate(
   }
 }
 
+/** Validates, stores, and recalculates one new activity. The imported marker is the caller's. */
+async function saveNewActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  input: unknown,
+  options: { imported: boolean; confirmedDuplicate: boolean },
+): Promise<SaveResult | { status: "possible_duplicate" }> {
+  const parsed = parseActivityInput(input, utcDate(deps.now()));
+  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
+  try {
+    // Only the member's own activities are compared (FR-3.10), so the warning can neither reveal
+    // nor depend on anyone else's data. A confirmed save skips the check (the warning was seen).
+    if (options.imported && !options.confirmedDuplicate) {
+      const own = (await deps.store.listOwn(member.id)).map(toOwnActivityView);
+      if (isPossibleDuplicate(parsed.value, own)) return { status: "possible_duplicate" };
+    }
+    const row = await deps.store.insert(member.id, parsed.value, { imported: options.imported });
+    const effects = await recalculate(deps, member.id, { kind: "created", activityId: row.id });
+    return { status: "saved", activity: toOwnActivityView(row), ...effects };
+  } catch {
+    return { status: "unavailable" };
+  }
+}
+
 /** FR-2.2-FR-2.9, FR-2.16, FR-2.17: log a new manual activity for the signed-in member. */
 export async function createActivity(
   deps: ActivityDeps,
   member: SessionUser,
   input: unknown,
 ): Promise<SaveResult> {
-  const parsed = parseActivityInput(input, utcDate(deps.now()));
-  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
-  try {
-    const row = await deps.store.insert(member.id, parsed.value, { imported: false });
-    const effects = await recalculate(deps, member.id, { kind: "created", activityId: row.id });
-    return { status: "saved", activity: toOwnActivityView(row), ...effects };
-  } catch {
-    return { status: "unavailable" };
-  }
+  // A manual save never runs the duplicate check (FR-3.10 is about imports), so the
+  // possible_duplicate result cannot occur here.
+  return (await saveNewActivity(deps, member, input, {
+    imported: false,
+    confirmedDuplicate: true,
+  })) as SaveResult;
+}
+
+export type ImportSaveResult = SaveResult | { status: "possible_duplicate" };
+
+/**
+ * FR-3.5, FR-3.6, FR-3.10, FR-3.11, FR-2.14: save the reviewed import summary as an imported
+ * activity. The input is the same untrusted, edited summary plus effort and notes as a manual
+ * entry (SC-005); the imported marker is set here and never read from the input. Unless the
+ * member has confirmed, a matching activity of their own returns `possible_duplicate` and nothing
+ * is stored.
+ */
+export async function createImportedActivity(
+  deps: ActivityDeps,
+  member: SessionUser,
+  input: unknown,
+  confirmedDuplicate: boolean,
+): Promise<ImportSaveResult> {
+  return saveNewActivity(deps, member, input, { imported: true, confirmedDuplicate });
 }
 
 /** FR-2.10, FR-2.13, FR-2.15, FR-2.18: edit the member's own activity (imported ones too). */

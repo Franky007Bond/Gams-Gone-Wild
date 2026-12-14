@@ -1,7 +1,7 @@
 import { requireMember } from "@/server/access/commands";
-import { ActivityForm } from "@/ui/activities/ActivityForm";
+import { ImportFlow } from "@/ui/import/ImportFlow";
 import { text } from "@/ui/text";
-import { logActivityAction } from "./actions";
+import { logActivityAction, saveImportedActivityAction } from "./actions";
 
 export const metadata = { title: text.activity.logTitle };
 
@@ -10,11 +10,7 @@ export default async function LogPage() {
   return (
     <>
       <h1>{text.activity.logTitle}</h1>
-      <ActivityForm
-        action={logActivityAction}
-        submitLabel={text.activity.actions.save}
-        continueLabel={text.activity.actions.logAnother}
-      />
+      <ImportFlow manualAction={logActivityAction} importAction={saveImportedActivityAction} />
     </>
   );
 }

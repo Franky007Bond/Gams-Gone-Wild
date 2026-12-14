@@ -9,8 +9,8 @@ import {
   EFFORT_MAX,
   EFFORT_MIN,
   type ActivityField,
-  type ActivityFormState,
   type ActivityFormValues,
+  type ImportFormState,
 } from "@/domain/activity";
 import { ACTIVITY_TYPES } from "@/domain/activity-types";
 import type { OwnActivityView } from "@/domain/views";
@@ -18,9 +18,10 @@ import { AstroMoment } from "@/ui/astro/AstroMoment";
 import { text } from "@/ui/text";
 import { fieldErrorMessage } from "./messages";
 
-type Action = (previous: ActivityFormState, formData: FormData) => Promise<ActivityFormState>;
+// The import review form may also come back with a possible-duplicate warning (FR-3.10).
+type Action = (previous: ImportFormState, formData: FormData) => Promise<ImportFormState>;
 
-const idle: ActivityFormState = { status: "idle" };
+const idle: ImportFormState = { status: "idle" };
 const EFFORT_VALUES = Array.from({ length: EFFORT_MAX - EFFORT_MIN + 1 }, (_, i) => i + EFFORT_MIN);
 
 function localToday(): string {
@@ -30,8 +31,11 @@ function localToday(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function startingValues(initial: OwnActivityView | undefined): ActivityFormValues {
-  if (!initial) return {};
+function startingValues(
+  initial: OwnActivityView | undefined,
+  prefilled: ActivityFormValues | undefined,
+): ActivityFormValues {
+  if (!initial) return prefilled ?? {};
   return {
     date: initial.date,
     type: initial.type,
@@ -56,12 +60,24 @@ function FieldError({ id, message }: { id: string; message: string | undefined }
 interface FormProps {
   action: Action;
   initial?: OwnActivityView;
+  /** Values to start with, for the import review (REQ-009). */
+  prefilled?: ActivityFormValues;
+  /** Opens "More details" at the start, so extracted distance and ascent are visible. */
+  detailsOpen?: boolean;
   submitLabel: string;
   onContinue: () => void;
   continueLabel: string;
 }
 
-function ActivityFields({ action, initial, submitLabel, onContinue, continueLabel }: FormProps) {
+function ActivityFields({
+  action,
+  initial,
+  prefilled,
+  detailsOpen,
+  submitLabel,
+  onContinue,
+  continueLabel,
+}: FormProps) {
   const [state, submit, pending] = useActionState(action, idle);
 
   if (state.status === "saved") {
@@ -101,20 +117,28 @@ function ActivityFields({ action, initial, submitLabel, onContinue, continueLabe
 
   const errors = state.status === "invalid" ? state.errors : {};
   const values: ActivityFormValues =
-    state.status === "invalid" || state.status === "unavailable"
+    state.status === "invalid" ||
+    state.status === "unavailable" ||
+    state.status === "possible_duplicate"
       ? state.values
-      : startingValues(initial);
+      : startingValues(initial, prefilled);
   const err = (field: ActivityField) => {
     const code = errors[field];
     return code ? fieldErrorMessage(field, code) : undefined;
   };
   const describedBy = (field: ActivityField) => (err(field) ? `${field}-error` : undefined);
   const moreDetailsOpen =
-    state.status === "invalid" &&
-    (["distanceKm", "elevationGainM", "effort", "notes"] as const).some((f) => errors[f]);
+    detailsOpen === true ||
+    (state.status === "invalid" &&
+      (["distanceKm", "elevationGainM", "effort", "notes"] as const).some((f) => errors[f]));
 
   return (
     <form action={submit}>
+      {state.status === "possible_duplicate" ? (
+        <p className="gw-message" role="alert">
+          {text.import.duplicate}
+        </p>
+      ) : null}
       {state.status === "invalid" ? (
         <p className="gw-message" role="alert">
           {text.activity.errors.form}
@@ -252,9 +276,22 @@ function ActivityFields({ action, initial, submitLabel, onContinue, continueLabe
         </label>
       </details>
 
-      <button type="submit" className="gw-button gw-button--primary" disabled={pending}>
-        {submitLabel}
-      </button>
+      {state.status === "possible_duplicate" ? (
+        // The member has seen the warning; this button is their confirmation (FR-3.10).
+        <button
+          type="submit"
+          name="confirmDuplicate"
+          value="yes"
+          className="gw-button gw-button--primary"
+          disabled={pending}
+        >
+          {text.import.saveAnyway}
+        </button>
+      ) : (
+        <button type="submit" className="gw-button gw-button--primary" disabled={pending}>
+          {submitLabel}
+        </button>
+      )}
     </form>
   );
 }
@@ -266,6 +303,8 @@ function ActivityFields({ action, initial, submitLabel, onContinue, continueLabe
 export function ActivityForm(props: {
   action: Action;
   initial?: OwnActivityView;
+  prefilled?: ActivityFormValues;
+  detailsOpen?: boolean;
   submitLabel: string;
   continueLabel: string;
 }) {
@@ -275,6 +314,8 @@ export function ActivityForm(props: {
       key={round}
       action={props.action}
       initial={props.initial}
+      prefilled={props.prefilled}
+      detailsOpen={props.detailsOpen}
       submitLabel={props.submitLabel}
       continueLabel={props.continueLabel}
       onContinue={() => setRound((current) => current + 1)}
