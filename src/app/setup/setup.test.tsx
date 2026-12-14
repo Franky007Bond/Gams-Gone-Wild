@@ -12,7 +12,8 @@ const redirect = vi.hoisted(() => vi.fn());
 const needsSetup = vi.hoisted(() => vi.fn());
 const readSetupComplete = vi.hoisted(() => vi.fn());
 
-vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("next/navigation", () => ({ redirect, usePathname: () => "/" }));
+vi.mock("@/server/analytics/commands", () => ({ reportBrowserEvent: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/profile/commands", () => ({
   needsSetup,

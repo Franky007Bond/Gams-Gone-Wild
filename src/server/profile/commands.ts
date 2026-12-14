@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import type { OwnSettingsView, ProfileFormState, ProfileFormValues } from "@/domain/profile";
 import { getCurrentMember, requireMember } from "@/server/access/commands";
 import { createProfileStore } from "@/server/adapters/supabase-profile";
+import { recordEvent } from "@/server/analytics/events";
 import {
   completeSetup,
   readOwnSettings,
@@ -21,6 +22,7 @@ async function deps(): Promise<ProfileDeps> {
       set: (name, value, options) => store.set(name, value, options),
     }),
     now: () => new Date(),
+    countEvent: (name) => recordEvent(name),
   };
 }
 

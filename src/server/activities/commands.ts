@@ -11,6 +11,7 @@ import type {
 import type { OwnActivityView } from "@/domain/views";
 import { requireMember } from "@/server/access/commands";
 import { createActivityStore } from "@/server/adapters/supabase-activities";
+import { recordEvent } from "@/server/analytics/events";
 import { badgeEffects } from "@/server/badges/commands";
 import { challengeEffects } from "@/server/challenges/commands";
 import { goalEffects } from "@/server/goals/commands";
@@ -88,7 +89,10 @@ function toFormState(result: SaveResult, formData: FormData): ActivityFormState 
 export async function submitNewActivity(formData: FormData): Promise<ActivityFormState> {
   const member = await requireMember();
   try {
-    return toFormState(await createActivity(await deps(), member, draftFields(formData)), formData);
+    const result = await createActivity(await deps(), member, draftFields(formData));
+    // FR-13.1: counted after the save, by name only (SC-006); a failed count changes nothing.
+    if (result.status === "saved") await recordEvent("activity_saved_manual");
+    return toFormState(result, formData);
   } catch {
     return { status: "unavailable", values: typedValues(formData) };
   }
@@ -111,6 +115,7 @@ export async function submitImportedActivity(formData: FormData): Promise<Import
     if (result.status === "possible_duplicate") {
       return { status: "possible_duplicate", values: typedValues(formData) };
     }
+    if (result.status === "saved") await recordEvent("activity_saved_import");
     return toFormState(result, formData);
   } catch {
     return { status: "unavailable", values: typedValues(formData) };

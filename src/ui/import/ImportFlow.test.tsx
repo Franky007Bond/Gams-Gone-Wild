@@ -229,3 +229,51 @@ describe("REQ-009 Garmin help card (FR-3.9)", () => {
     expect(await screen.findByRole("heading", { name: text.import.reviewTitle })).toBeTruthy();
   });
 });
+
+describe("REQ-019 FR-13.1 a file that cannot be read is counted without its content", () => {
+  it("calls the error hook with no argument for an unreadable file, and not for a good one", async () => {
+    const onImportError = vi.fn();
+    const { container } = render(
+      <ImportFlow
+        manualAction={vi.fn()}
+        importAction={vi.fn(async () => ({ status: "idle" as const }))}
+        onImportError={onImportError}
+      />,
+    );
+    const picker = () => container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(picker(), fileOf(GPX));
+    expect(await screen.findByRole("heading", { name: text.import.reviewTitle })).toBeTruthy();
+    expect(onImportError).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: text.import.chooseAnother }));
+    await userEvent.upload(picker(), fileOf("this is not xml <<<", "SECRET-NAME.gpx"));
+    expect(await screen.findByText(text.import.failures.unreadable)).toBeTruthy();
+    expect(onImportError).toHaveBeenCalledTimes(1);
+    expect(onImportError).toHaveBeenCalledWith();
+  });
+
+  it("a hook that throws or rejects does not change what the member sees", async () => {
+    for (const hook of [
+      () => {
+        throw new Error("down");
+      },
+      async () => {
+        throw new Error("down");
+      },
+    ]) {
+      const { container, unmount } = render(
+        <ImportFlow
+          manualAction={vi.fn()}
+          importAction={vi.fn(async () => ({ status: "idle" as const }))}
+          onImportError={hook}
+        />,
+      );
+      await userEvent.upload(
+        container.querySelector<HTMLInputElement>('input[type="file"]')!,
+        fileOf("this is not xml <<<", "junk.gpx"),
+      );
+      expect(await screen.findByText(text.import.failures.unreadable)).toBeTruthy();
+      unmount();
+    }
+  });
+});
