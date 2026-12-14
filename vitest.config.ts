@@ -54,6 +54,13 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for authorization checks (REQ-015 Organizer content writes, SC-016).
+        "src/server/resources/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },
