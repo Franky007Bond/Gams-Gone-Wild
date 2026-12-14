@@ -192,6 +192,23 @@ describe("REQ-006 migrations (static checks, no database needed)", () => {
     );
   });
 
+  it("REQ-016 group health is Organizer-only, returns whole-group numbers, and has no anon access", () => {
+    const start = sqlNoComments.indexOf("create function public.group_health");
+    expect(start).toBeGreaterThanOrEqual(0);
+    const fn = sqlNoComments.slice(start, sqlNoComments.indexOf("$$;", start));
+    const returns = fn.slice(fn.indexOf("returns table"), fn.indexOf("language"));
+    // Output columns: counts only. No user, name, or other member identity can be returned.
+    expect(returns).not.toMatch(/user|name|email|id\b/i);
+    expect(returns).toMatch(/inactive integer/);
+    expect(fn).toMatch(/security definer/);
+    // Refuses a caller who is not an Organizer before reading any activity.
+    expect(fn.indexOf("private.is_organizer()")).toBeGreaterThan(0);
+    expect(fn.indexOf("private.is_organizer()")).toBeLessThan(fn.indexOf("public.activities"));
+    expect(sqlNoComments).toMatch(
+      /revoke all on function public\.group_health\(date, date, date\) from public, anon/,
+    );
+  });
+
   it("SC-004 the service-role key is never exposed under a NEXT_PUBLIC_ name", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     expect(envExample).not.toMatch(/NEXT_PUBLIC_\w*(SERVICE|SECRET)/i);

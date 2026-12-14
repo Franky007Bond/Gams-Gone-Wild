@@ -1,69 +1,80 @@
-## feat(resources): resource library, suggestions, approvals, and broken-link flags (REQ-015)
+## feat(organizer): Organizer home, video and quote queue, trek date, and group health (REQ-016)
 
-Closes #29
+Closes #30
 
-**Specification IDs:** FR-8.1 to FR-8.7, FR-10.1 to FR-10.3 (resource part), FR-13.1 (`resource_opened`), NFR-5.4. FR-8.8 (launch content) is REQ-017. Security: SC-001, SC-003, SC-009, SC-010, SC-016. Architecture: AQ-5 (runtime content), DR-1, DR-2, DR-5.
-**Blocks on (merged):** REQ-002, REQ-006. **Open decisions:** DEC-003 (no launch content is seeded here; an empty category shows a friendly empty state).
+**Specification IDs:** FR-9.5 to FR-9.8, FR-10.1 to FR-10.7, FR-13.3, FR-13.7. Security: SC-001, SC-003, SC-016, SC-019. Architecture: AQ-5, AQ-9, DR-1, DR-2, DR-5.
+**Blocks on (merged):** REQ-005, REQ-006, REQ-012, REQ-015. **Open decisions:** DEC-003 (launch content; nothing is seeded here).
 
 ### What this adds
 
-- `/resources`: the library grouped into the six categories of FR-8.1, each entry with title, description, category, and link. Search words and a category filter run on the server. A member can report a broken link with one button and suggest a resource. Organizers also get a "Manage resources" button.
-- `/organizer/resources`: Organizer-only. Suggestions to review (edit, approve and publish, or reject), links members reported (open the link, clear the report), the live library (edit, remove with a confirmation), and an add form.
-- `src/domain/resources.ts`: categories, the address check (`parseResourceUrl`), search and filter, grouping, suggestion and entry validation. Pure, no React or vendor imports.
-- `src/server/resources/*` and `adapters/supabase-resources.ts`: commands, rules, and persistence. Member reads and writes run under the member's session, so the existing row policies apply on top of the explicit filters.
-- `ui/resources/*`: the library, the member suggestion form, the Organizer item and add form.
-- `text.resources` and `text.resourceAdmin`; `.gw-field select` shares the input styling; a 100% coverage threshold for `src/server/resources/service.ts` (authorization checks).
+REQ-005, REQ-012, and REQ-015 already built the member list and invite code, the group challenge, and the resource queue. This PR adds what was still missing and ties it together.
 
-No migration: the `resources` and `content_flags` tables and their policies from REQ-006 are used as they are.
+- `/organizer`: the Organizer home that the sidebar link already pointed to. It shows how many videos, quotes, and links wait for review and how many reported videos and links there are, and links to every Organizer tool.
+- `/organizer/suggestions`: pending video and quote suggestions (edit, approve and publish, or reject) and videos members reported (watch on YouTube, clear the report, or remove with a confirmation).
+- `/organizer/trek`: set or clear the trek start date. An empty field removes it.
+- Home screen: a trek countdown card (weeks to go, days in the last week) that appears only when a date is set and has not passed.
+- `/organizer/health`: the anonymous group overview of FR-13.3. Members active this week, sessions and hours this week and in total, members with no session for 14 days or more, pending and reported content. No names.
+- `supabase/migrations/20261217000001_group_health.sql`: `public.group_health(week_start, week_end, inactive_since)`.
+- New code: `domain/{health,trek,motivation-admin}.ts`, `server/organizer/*`, `server/trek/*`, `adapters/supabase-{organizer,trek}.ts`, `ui/organizer/*`, `ui/trek/CountdownCard.tsx`, `text.organizerConsole`, `text.suggestionQueue`, `text.trekDate`, `text.countdown`, `text.groupHealth`.
+- Coverage: 100% thresholds for `server/organizer/service.ts`, `server/trek/service.ts`, and `domain/health.ts` (authorization checks and small-count suppression).
+
+The members page, challenge page, and resources page are unchanged.
 
 ### Acceptance criteria to tests
 
-| AC                                                                                  | Where it is tested                                                                                                                                                                                                                                                                                                             |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| AC-01 six categories, title, description, category, link                            | `Resources.test.tsx` "AC-01", `resources.test.ts` (categories, grouping), `service.test.ts` "AC-01", `resources-boundary.test.ts` (FR-8.1 names)                                                                                                                                                                               |
-| AC-02 search and filter return only matching approved resources                     | `resources.test.ts` "AC-02", `service.test.ts` "AC-02", `Resources.test.tsx` "AC-02" (also: search words never reach the address bar)                                                                                                                                                                                          |
-| AC-03 suggestion is pending and absent from live content until approval             | `service.test.ts` "AC-03" (including every Organizer control denied to a Member), `supabase-resources.test.ts` (insert is `pending` with the member as author), `resources-boundary.test.ts` SC-016                                                                                                                            |
-| AC-04 broken-link report visible to Organizers, resource stays listed               | `service.test.ts` "AC-04", `Resources.test.tsx` "AC-04", `supabase-resources.test.ts` (service-role flag write, one open flag)                                                                                                                                                                                                 |
-| AC-05 malformed schemes, unapproved destinations, and unsafe fetch targets rejected | `resources.test.ts` "AC-05" (javascript, data, file, http, IP in every spelling, localhost, private and reserved names, credentials, ports, control characters), `service.test.ts` "AC-05", `Resources.test.tsx` "AC-05", `resources-boundary.test.ts` SC-009 (no fetch, no redirect, every link built from a checked address) |
+| AC                                                                         | Where it is tested                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01 approve, edit, reject change pending and live state; attributable    | `organizer/service.test.ts` "AC-01" (approval sets the reviewer, an edit sets none, invalid edit stores nothing, reject records the reviewer), `Organizer.test.tsx` "AC-01", `organizer-boundary.test.ts` SC-016 (one write, only a pending item). Resources: REQ-015 tests.                                                                          |
+| AC-02 a Member calling any Organizer control directly is denied            | `organizer/service.test.ts` "AC-02" (every change, the queue, the home, and health: denied, and no store method reached), `trek/service.test.ts` "AC-02", `tests/db/health.db.test.ts` and `tests/db/trek.db.test.ts` (database refuses a Member and anon), `organizer-boundary.test.ts` SC-001 (role check first, every command verifies the member) |
+| AC-03 valid trek date gives a countdown; none hides it; no route targets   | `trek.test.ts`, `trek/service.test.ts` "AC-03", `Organizer.test.tsx` (countdown card, form has no route/distance/ascent field), `organizer-boundary.test.ts` FR-9.8, `tests/db/trek.db.test.ts` (member reads the date through `group_info`, never the invite code)                                                                                   |
+| AC-04 health shows anonymous counts and content; no names, no small counts | `health.test.ts`, `organizer/service.test.ts` "AC-04" (0, 1, 2 give "fewer than 3"; 3 and more give the number; no name in the response), `tests/migrations.test.ts` REQ-016, `tests/db/health.db.test.ts`, `organizer-boundary.test.ts` SC-019 and FR-10.6, `Organizer.test.tsx`                                                                     |
+| AC-05 ending or replacing a challenge updates active state and history     | Already built and tested in REQ-012 (`challenges/service.test.ts` "AC-04 starting another replaces the active one and keeps it in the history", `tests/db/challenges.db.test.ts`). This PR adds the link from the Organizer home and changes nothing in the challenge code.                                                                           |
 
 ### How the rules are met
 
-- **Addresses (SC-009).** Stored and submitted links must be `https`, with a public DNS host name (two or more labels, a letters-only last label, no IP address, no `localhost`, no private or reserved names), no credentials, no custom port, and no whitespace. The fragment is dropped and the checked form is what is stored. The member sees the host name next to the link. The same check runs on the server when reading, in the browser before a link is built, and when the Organizer saves. A stored address that fails the check is left out of the member library and shown as plain text (never a link) to Organizers so they can fix it. Links open in a new tab with `rel="noopener noreferrer"`.
-- **No server-side fetch, no redirect.** Nothing in this PR requests or follows a member-supplied address, so there is no fetch target to attack. A static test fails if `fetch`, `redirect`, or a Node network module appears in the resource files.
-- **Content writes (SC-016).** The suggestion path can only insert a `pending` row with the member as author. Every Organizer function (add, save, approve, reject, remove, clear report) checks the role in the service before it reads the fields, and the database policies refuse the same writes independently. A Member passing `role`, `status`, or `intent` gets nothing.
-- **Output (SC-003, SC-010).** The member model has five fields and no status, author, or approver. The Organizer model has no author or reporter. All text renders as text; a test passes unexpected DOM, HTML, URL, and event-handler keys and checks none reaches the page.
-- **Service role (SC-004).** Used only for the open-flag check and the member's flag write, inside the adapter, because members may not read `content_flags`. The reporter is the verified session user.
+- **Role check on every call (SC-001, SC-016).** Each Organizer function reads the role first and returns "forbidden" before it reads a form field or touches data. A Member sending invalid fields learns nothing about what would have been valid. A static test checks the order, and that no UI component decides who may act.
+- **Group health (SC-019, FR-10.7).** `group_health` is `security definer` with an empty `search_path`, raises `42501` unless `private.is_organizer()`, and returns seven counts: no user id, no name. The exact inactive count goes from the database to the server only. `toGroupHealthView` turns 0, 1, and 2 into `{ kind: "fewer_than_3" }` before a view exists, and the page and cards never receive the raw figures (a static test checks that neither type nor name appears there).
+- **Approval is one write (SC-016).** `status`, `reviewed_by`, and `approved_at` are set together, only on a row that is still pending; an edit without approval only touches an approved row. The Organizer is the reviewer; the suggester is not shown to Organizers.
+- **Edits follow the member rules.** An edit runs through the REQ-014 `parseSuggestion`, so an Organizer cannot store a video link or a quote a member could not have suggested (SC-009). The watch link is rebuilt from the video id, opens with `rel="noopener noreferrer"`, and nothing is fetched.
+- **No service role (SC-004).** The new adapters run entirely under the Organizer's own session, so row policies apply on top of the explicit filters. A static test fails if either imports the admin client.
+- **Trek date (SC-003).** Members read the date through the existing `group_info` view, which has no invite code. Only an Organizer can update `group_settings` (existing policy); the DB test checks that a Member's update changes nothing.
 
 ### Interpretations the owner should check
 
 These are my readings where the specification is silent; none changes specified behavior.
 
-1. **"Check" (FR-8.7).** An Organizer opens the link, and if it is fine clears the report ("Link is fine, clear the report"). There is no automated link checker: FR-10.3 also says links can be "detected by the system", but that needs a server-side fetch of an external address, which SC-009 only allows with an approved destination and which REQ-025 hardens. Do you want that, and if so against which destinations?
-2. **"Approved destinations" (SC-009, AC-05).** The specification does not list approved resource hosts. I read it as: a public https host that passes the check above, plus Organizer approval of the specific entry. If you want an allowlist of domains, that needs a decision issue.
-3. **Search.** Every search word must appear in the title or description, case-insensitive. The category has its own filter. The words are sent in the request body and never put in a URL, because what a member looks up (an injury, for example) is personal.
-4. **Suggestion fields.** Category, title, link, and an optional note (FR-8.4). The description stays empty until an Organizer writes it, because FR-8.2 requires one on every live entry. The approve form starts with the member's note in the description box. Suggesters are not shown to Organizers, only the note.
-5. **Flags.** One open flag per resource; a second report while one is open does nothing. Clearing a report is the Organizer's action, not an automatic result of editing the link.
-6. **Rejecting** sets `status = rejected` and keeps the row; rejected rows are not listed anywhere.
-7. **Counting.** `resource_opened` is counted on each link click through a server action that takes no arguments (no member, no resource). Like `motivation_used`, it can be inflated by a member calling the action repeatedly; rate limiting belongs to REQ-019 or REQ-026.
-8. **Limits** of 100 (title), 300 (description, note, link), and 100 (search) characters are PROVISIONAL, like the other text limits.
-9. **Where the Organizer queue stops.** This PR covers the resource side of FR-10.1 to FR-10.3 at `/organizer/resources`. Video and quote suggestions, the combined queue, flagged videos, and the Organizer home (`/organizer` has no page yet) belong to REQ-016. Until then, Organizers reach this page from the "Manage resources" button on `/resources`.
-10. REQ-014's "Pick a 10-minute activity" button now lands on a real page.
+1. **"Inactive" (FR-13.3).** A member whose last session was at least 14 days ago, or who has none. A member who joined 3 days ago and has not logged yet is counted. The specification does not say whether new members count; the 14-day window starting at joining is the alternative. PROVISIONAL, noted in the migration.
+2. **"Today" is the server's UTC date**, like the feed and activity code. Around midnight in Germany the week and the 14-day cut-off are an hour or two off the Berlin calendar. A shared Berlin-date helper would fix this for all features at once; I did not change it here.
+3. **Trek date limits.** Any real calendar date is accepted; there is no earliest or latest day. When the date has passed, the countdown is hidden instead of showing a negative number.
+4. **Countdown wording.** "N weeks to go" while a week or more is left, "N days to go" in the last week, "Trek day is here!" on the day. FR-9.6 asks for Astro pep talks; the card shows one fixed line from the text catalogue until REQ-017 supplies the `countdown` Astro lines and the no-repeat rule (FR-12.4).
+5. **Trek date has its own page** (`/organizer/trek`) instead of sitting on the members page, to leave REQ-005's page alone. Moving it there is a small change if you prefer.
+6. **The "combined queue" (FR-10.1).** The Organizer home shows all four counts together; videos and quotes are reviewed on `/organizer/suggestions` and links on `/organizer/resources`, because the two kinds have different fields. Say if you want them on one page.
+7. **Edited suggestions keep their mood tags.** Suggested items have none, so an approved video or quote enters the random pool but is not mood-matched (FR-7.5) until content editing for motivation items exists (FR-12.6, not in this requirement's list).
+8. **Removing a reported video** deletes the row and, by cascade, its flags and members' favorites of it. Quotes are not removable here. Rejected suggestions stay in the table and are not listed.
+9. **System-detected flags (FR-10.3).** The queue lists any open flag, whatever its source. Nothing in the app raises a system-detected flag for videos or links yet (no automatic checker, see REQ-015 notes), so only member reports appear for now.
+10. **Group health scope.** This page has the FR-13.3 counts and the content queue. The usage-analytics side of FR-10.7 (page views, events, import errors) is REQ-019. Counts include Organizers as members.
+11. **Hours** are minutes divided by 60, rounded to one decimal.
 
 ### Not in this PR
 
-- Launch content (FR-8.8, DEC-003, REQ-017): the library is empty until the seed lands.
-- Database tests: the existing `rls.db.test.ts` already covers the `resources` and `content_flags` policies; no new policy was added.
-- A Playwright flow needs a signed-in session and seeded content, which are not available yet.
+- Usage analytics dashboard (REQ-019), launch content (DEC-003, REQ-017), Astro pep-talk selection (REQ-017).
+- A Playwright flow for the Organizer console: it needs a signed-in Organizer and seeded data, which are not available yet.
+
+### Deploy note
+
+One new migration. Apply it to the hosted Supabase project the same way as the earlier ones before the health page is opened there; until then the page shows its friendly "could not load" message.
 
 ### Verification
 
 - Prettier applied to every changed file.
-- 134 tests (domain 64, service 38, adapter 18, static boundary 14) pass under a local stand-in runner, together with the existing token, foundation, migration, navigation, and motivation-boundary suites. `Resources.test.tsx` (React Testing Library) was written but could not be run in my sandbox, and neither could `pnpm lint`, `pnpm typecheck`, `pnpm build`, or the coverage threshold. CI is the first real run of those. A filtered `tsc` pass showed no errors in the changed files beyond missing React and Node typings in the sandbox.
+- 104 tests (domain 39, service 36, static boundary 13, migration checks 16 of which one is new) pass under a local stand-in runner. `Organizer.test.tsx` (React Testing Library) and the two database tests (`health.db.test.ts`, `trek.db.test.ts`) were written but could not be run in my sandbox, and neither could `pnpm lint`, `pnpm typecheck`, `pnpm build`, or the coverage thresholds. CI is the first real run of those. A filtered `tsc` pass showed no errors in the changed files beyond the missing React and Node typings in the sandbox.
 
-### Security checklist (touches analytics and content writes; owner to tick before approval)
+### Security checklist (touches access policies, a new database function, and Organizer-only data; owner to tick before approval)
 
-- [ ] Only the FR-13.1 event name `resource_opened` is counted, with nothing attached (SC-006)
-- [ ] Member and Organizer paths are separate: members cannot approve, edit, remove, or clear flags (SC-016)
-- [ ] No server-side fetch or redirect of a member-supplied address; every rendered link comes from a checked address (SC-009)
-- [ ] Service role is used only for flags, inside the adapter (SC-004)
-- [ ] Library, suggestion, and note text renders as text (SC-010)
+- [ ] `group_health` refuses everyone but an Organizer and returns counts only, no member identity (SC-001, SC-019)
+- [ ] The inactive count is bucketed on the server; the browser never receives a number below 3 (SC-019)
+- [ ] Every Organizer function checks the role before reading input or data; Members are denied (SC-001, SC-016)
+- [ ] Approval is a single write that sets the reviewer, and member suggestions stay pending until then (SC-016)
+- [ ] Members read only the trek date, never the invite code (SC-003)
+- [ ] No service-role client in the new adapters (SC-004)
+- [ ] Suggested text renders as text, and the only link is rebuilt from a YouTube video id (SC-009, SC-010)
