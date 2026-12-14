@@ -17,9 +17,13 @@ export interface MonitoringAdapter {
   readonly kind: "monitoring";
 }
 
-/** Privacy-enhanced video embeds (YouTube). Methods are defined by REQ-014. */
+/** Privacy-enhanced video embeds (YouTube), implemented in ./youtube (REQ-014). */
 export interface VideoAdapter {
   readonly kind: "video";
+  /** The privacy-enhanced address the browser loads after a tap. Takes a validated video id. */
+  embedUrl(videoId: string): string;
+  /** False only when the provider clearly says the video is gone (FR-7.13). */
+  isAvailable(videoId: string): Promise<boolean>;
 }
 
 export interface Adapters {
