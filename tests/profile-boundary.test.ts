@@ -40,10 +40,18 @@ describe("REQ-004 security tests", () => {
   });
 
   it("SC-006 profile and preference code records no analytics events and uses no browser storage", () => {
+    // REQ-019 (FR-13.1) adds exactly one count: the weekly-email opt-in, by name. Those plumbing
+    // lines are removed here; anything else that mentions analytics still fails.
+    const permitted =
+      /import type \{ AnalyticsEventName \} from "@\/domain\/analytics-events";|import \{ recordEvent \} from "@\/server\/analytics\/events";|\/\*\* Counts an analytics event by name[^\n]*|AnalyticsEventName|countEvent: \(name\) => recordEvent\(name\),/g;
     for (const file of PROFILE_FILES) {
-      const source = read(file);
+      const source = read(file).replace(permitted, "");
       expect(source, file).not.toMatch(/analytics|recordEvent|document\.cookie|localStorage/i);
     }
+    const counted = PROFILE_FILES.flatMap((file) =>
+      [...read(file).matchAll(/countEvent\?\.\(\s*"([a-z_]+)"/g)].map((m) => m[1]),
+    );
+    expect(counted).toEqual(["weekly_email_opt_in"]);
   });
 
   it("FR-1.8 the adapter writes emoji avatars only while Astro artwork is deferred (DQ-1)", () => {

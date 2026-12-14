@@ -48,9 +48,12 @@ function GarminHelp() {
 export function ImportFlow({
   manualAction,
   importAction,
+  onImportError,
 }: {
   manualAction: Action;
   importAction: Action;
+  /** Called with no argument when a file cannot be read, so the failure can be counted (FR-13.1). */
+  onImportError?: () => Promise<void> | void;
 }) {
   const [step, setStep] = useState<Step>({ kind: "start", failure: null });
   const [dragging, setDragging] = useState(false);
@@ -59,6 +62,11 @@ export function ImportFlow({
     if (!file) return;
     const result = await readImportFile(file);
     if (!result.ok) {
+      try {
+        void Promise.resolve(onImportError?.()).catch(() => undefined);
+      } catch {
+        // Counting never blocks the member's next step.
+      }
       setStep({ kind: "start", failure: result.reason });
       return;
     }

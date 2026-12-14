@@ -651,6 +651,7 @@ export const text = {
       members: "Members and invite code",
       trek: "Trek date",
       health: "Group health",
+      analytics: "Usage analytics",
     },
   },
   suggestionQueue: {
@@ -742,5 +743,37 @@ export const text = {
     fewerThan3: "fewer than 3",
     inactiveNote:
       'In a small group even this number can point at one person, so it shows as "fewer than 3" until three or more members are quiet.',
+  },
+  usageAnalytics: {
+    title: "Usage analytics",
+    explain:
+      "How often the app's features are used, as plain counts. A count has no name, no person, and no history attached to it, and this page is for Organizers.",
+    loading: "Astro could not load the usage figures right now. Please try again in a moment.",
+    forbidden: "The usage analytics are for Organizers.",
+    columns: {
+      event: "What was counted",
+      thisWeek: "This week",
+      last30Days: "Last 30 days",
+      total: "In total",
+    },
+    groups: {
+      visits: "Visits",
+      logging: "Logging activities",
+      motivation: "Motivation and resources",
+      email: "Weekly email",
+    },
+    events: {
+      page_view: "Pages opened",
+      badge_shelf_opened: "Badge shelf opened",
+      activity_log_started: "Logging started",
+      activity_saved_manual: "Activities saved by hand",
+      activity_saved_import: "Activities saved from a file",
+      import_error: "Files that could not be read",
+      motivation_used: "Motivation button used",
+      mood_picker_used: "Mood picker used",
+      favorite_saved: "Favorites saved",
+      resource_opened: "Resources opened",
+      weekly_email_opt_in: "Weekly email switched on",
+    },
   },
 } as const;

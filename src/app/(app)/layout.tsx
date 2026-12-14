@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { needsSetup } from "@/server/profile/commands";
+import { PageViewTracker } from "@/ui/analytics/PageViewTracker";
 import { AppShell } from "@/ui/shell/AppShell";
+import { reportEventAction } from "./actions";
 
 // Frame for the signed-in screens. The signed-out screens (/join, /sign-in) and first-time setup
 // (/setup) sit outside this group and keep their own frame. A signed-in member who has not yet
@@ -11,5 +13,10 @@ import { AppShell } from "@/ui/shell/AppShell";
 // until the role read model supplies `isOrganizer`; the server enforces Organizer access either way.
 export default async function AppLayout({ children }: { children: ReactNode }) {
   if (await needsSetup()) redirect("/setup");
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <PageViewTracker report={reportEventAction} />
+      {children}
+    </AppShell>
+  );
 }
