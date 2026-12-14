@@ -91,6 +91,28 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for every ACTIVE SC Verification line (REQ-021: SC-014 own-aggregates-only
+        // recap, unsubscribe token and link, no secret or provider text leaving the server).
+        "src/domain/recap.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/recap/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/recap/token.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/recap/render.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/adapters/resend.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },
