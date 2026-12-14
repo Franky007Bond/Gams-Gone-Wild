@@ -15,6 +15,9 @@ import { FeedList } from "@/ui/feed/FeedList";
 import { GroupSummary } from "@/ui/feed/GroupSummary";
 import { GoalCards } from "@/ui/goals/GoalCards";
 import { text } from "@/ui/text";
+import type { TrekCountdownView } from "@/domain/trek";
+import { readCountdownIfSignedIn } from "@/server/trek/commands";
+import { CountdownCard } from "@/ui/trek/CountdownCard";
 
 // Each section is read on its own: one failing must not take the whole home screen down, so a
 // failure shows a gentle note for that section only.
@@ -32,8 +35,9 @@ async function attempt<T>(
 // are REQ-011 (FR-4.16), the group badges and challenge progress REQ-012 (FR-5.6, FR-4.21).
 // Without a session the shell shows none of these sections.
 export default async function HomePage() {
-  const [member, goals, badges, challenge, summary, feed] = await Promise.all([
+  const [member, countdown, goals, badges, challenge, summary, feed] = await Promise.all([
     attempt(getCurrentMember),
+    attempt<TrekCountdownView>(readCountdownIfSignedIn),
     attempt<GoalsView>(readGoalsIfSignedIn),
     attempt<GroupBadgeView[]>(readGroupBadgesIfSignedIn),
     attempt<ChallengesView>(readChallengesIfSignedIn),
@@ -55,6 +59,12 @@ export default async function HomePage() {
             </Link>
           </div>
         </section>
+      ) : null}
+      {countdown.value ? <CountdownCard view={countdown.value} /> : null}
+      {countdown.failed ? (
+        <p className="gw-message" role="status">
+          {text.countdown.loading}
+        </p>
       ) : null}
       {goals.value ? <GoalCards view={goals.value} /> : null}
       {goals.failed ? (
