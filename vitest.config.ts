@@ -40,6 +40,14 @@ export default defineConfig({
         "src/domain/challenges.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
         // AGENTS.md: 100% for authorization checks (REQ-005 role, removal, and invite rules).
         "src/domain/members.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        // AGENTS.md: 100% for the import reader and activity-type mapping (REQ-008).
+        "src/import/reader.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/import/activity-label.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
         "src/server/members/service.ts": {
           lines: 100,
           functions: 100,
