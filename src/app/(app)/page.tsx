@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { GroupBadgeView } from "@/domain/badges";
 import type { ChallengesView } from "@/domain/challenges";
 import type { GoalsView } from "@/domain/goals";
+import { getCurrentMember } from "@/server/access/commands";
 import { readGroupBadgesIfSignedIn } from "@/server/badges/commands";
 import { readChallengesIfSignedIn } from "@/server/challenges/commands";
 import type { FeedItemView, GroupSummaryView } from "@/domain/feed";
@@ -30,7 +32,8 @@ async function attempt<T>(
 // are REQ-011 (FR-4.16), the group badges and challenge progress REQ-012 (FR-5.6, FR-4.21).
 // Without a session the shell shows none of these sections.
 export default async function HomePage() {
-  const [goals, badges, challenge, summary, feed] = await Promise.all([
+  const [member, goals, badges, challenge, summary, feed] = await Promise.all([
+    attempt(getCurrentMember),
     attempt<GoalsView>(readGoalsIfSignedIn),
     attempt<GroupBadgeView[]>(readGroupBadgesIfSignedIn),
     attempt<ChallengesView>(readChallengesIfSignedIn),
@@ -42,6 +45,17 @@ export default async function HomePage() {
     <>
       <h1>{text.appName}</h1>
       <AstroMoment message={text.homePlaceholder} />
+      {member.value ? (
+        <section className="gw-card gw-stack" aria-labelledby="home-motivation-title">
+          <h2 id="home-motivation-title">{text.motivation.title}</h2>
+          <p>{text.motivation.homeHint}</p>
+          <div className="gw-actions">
+            <Link href="/motivation" className="gw-button gw-button--primary">
+              {text.motivation.homeButton}
+            </Link>
+          </div>
+        </section>
+      ) : null}
       {goals.value ? <GoalCards view={goals.value} /> : null}
       {goals.failed ? (
         <p className="gw-message" role="status">

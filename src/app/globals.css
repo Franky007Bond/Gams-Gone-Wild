@@ -425,6 +425,16 @@ a {
   border-radius: var(--gw-radius-md);
 }
 
+/* The motivation video frame (REQ-014). It exists only after the member taps play. */
+.gw-video-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-surface-container);
+}
+
 /* ---------- Cards ---------- */
 
 .gw-card {
