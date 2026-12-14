@@ -220,7 +220,8 @@ a {
   font-weight: 700;
 }
 
-.gw-field input {
+.gw-field input,
+.gw-field select {
   display: block;
   width: 100%;
   min-height: 48px;

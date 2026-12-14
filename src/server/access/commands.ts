@@ -37,7 +37,9 @@ export async function submitJoin(formData: FormData): Promise<AccessFormState> {
 export async function submitNewLink(formData: FormData): Promise<AccessFormState> {
   try {
     return { status: await requestNewLink(await port(), { email: formData.get("email") }) };
-  } catch {
+  } catch (error) {
+    // Reaching here means the access port could not be built (usually missing server config).
+    console.error("submitNewLink failed:", error instanceof Error ? error.message : "unknown");
     return { status: "unavailable" };
   }
 }
@@ -55,7 +57,8 @@ export async function finishSignIn(code: string | null): Promise<boolean> {
 export async function getCurrentMember(): Promise<SessionUser | null> {
   try {
     return await currentMember(await port());
-  } catch {
+  } catch (error) {
+    console.error("getCurrentMember failed:", error instanceof Error ? error.message : "unknown");
     return null;
   }
 }
