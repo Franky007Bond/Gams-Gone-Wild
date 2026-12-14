@@ -68,6 +68,13 @@ export type ActivityFormState =
   | { status: "unavailable"; values: ActivityFormValues }
   | { status: "not_found" };
 
+/**
+ * What the import review form shows after saving (REQ-009). A possible duplicate is a warning,
+ * not an error (FR-3.10): the values come back so the member can save anyway or change them.
+ */
+export type ImportFormState =
+  ActivityFormState | { status: "possible_duplicate"; values: ActivityFormValues };
+
 export type DeleteFormState =
   | { status: "idle" }
   | { status: "deleted" }

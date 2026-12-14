@@ -348,6 +348,41 @@ export const text = {
       notFound: "Astro could not find that activity.",
     },
   },
+  // File import (REQ-009; FR-3.1, FR-3.5-FR-3.10, FR-3.14). Placeholder Astro lines until the
+  // message system (REQ-017) supplies the real ones (FR-12.1).
+  import: {
+    title: "Import from a file",
+    intro: "Have a GPX or TCX file from your watch? Astro reads it right here on your device.",
+    privacy: "The file stays on your device. Only the values you review and save are sent.",
+    pick: "Choose a GPX or TCX file",
+    drop: "or drop it here",
+    manualTitle: "Or enter it yourself",
+    reviewTitle: "Check your import",
+    reviewIntro:
+      "Astro found these values. Fix anything that looks off, then add effort and notes.",
+    missing: "The file did not include: {fields}. Please fill them in.",
+    chooseAnother: "Choose a different file",
+    saveAnyway: "Save anyway",
+    duplicate:
+      "You may have logged this already: an activity with the same date, duration, and distance exists. Save anyway if it is a different one, or change the values.",
+    failures: {
+      too_large:
+        "That file is too big for Astro to carry (the limit is 20 MB). You can enter the activity by hand instead.",
+      unreadable:
+        "Astro could not read that file. Only GPX and TCX files work. You can enter the activity by hand instead.",
+      no_usable_data:
+        "Astro found nothing it could use in that file. You can enter the activity by hand instead.",
+    },
+    help: {
+      title: "How to export a file from Garmin Connect",
+      // FR-3.9. The steps still need the owner's check against the live site (OQ-3, DEC-003).
+      steps: [
+        "On the Garmin Connect website, open the activity.",
+        "Select the gear icon.",
+        "Choose Export to GPX or Export to TCX.",
+      ],
+    },
+  },
   // First-time setup and Settings (REQ-004; FR-1.7-FR-1.10, FR-1.12). The privacy note is a
   // clearly marked placeholder until the owner approves the wording (OD-010, FR-1.9): launch stays
   // gated on that approval. Its bullet points cover the topics FR-1.9 requires, without final copy.

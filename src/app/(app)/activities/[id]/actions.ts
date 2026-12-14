@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { ActivityFormState, DeleteFormState } from "@/domain/activity";
+import type { ActivityFormState, DeleteFormState, ImportFormState } from "@/domain/activity";
 import { submitActivityDelete, submitActivityEdit } from "@/server/activities/commands";
 
 // The id is bound by the page that renders the form. It is only a lookup key: the server checks
 // that the signed-in member owns that activity before anything changes (SC-001).
 export async function editActivityAction(
   id: string,
-  _previous: ActivityFormState,
+  _previous: ImportFormState,
   formData: FormData,
 ): Promise<ActivityFormState> {
   const state = await submitActivityEdit(id, formData);

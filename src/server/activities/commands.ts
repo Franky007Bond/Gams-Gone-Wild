@@ -2,7 +2,12 @@
 // Each one verifies the member first (SC-001), reads only the fields it names from the form
 // (SC-002), and returns view models, never rows (SC-003).
 import { cookies } from "next/headers";
-import type { ActivityFormState, ActivityFormValues, DeleteFormState } from "@/domain/activity";
+import type {
+  ActivityFormState,
+  ActivityFormValues,
+  DeleteFormState,
+  ImportFormState,
+} from "@/domain/activity";
 import type { OwnActivityView } from "@/domain/views";
 import { requireMember } from "@/server/access/commands";
 import { createActivityStore } from "@/server/adapters/supabase-activities";
@@ -12,6 +17,7 @@ import { goalEffects } from "@/server/goals/commands";
 import {
   combineEffects,
   createActivity,
+  createImportedActivity,
   deleteActivity,
   getOwnActivity,
   listOwnActivities,
@@ -83,6 +89,29 @@ export async function submitNewActivity(formData: FormData): Promise<ActivityFor
   const member = await requireMember();
   try {
     return toFormState(await createActivity(await deps(), member, draftFields(formData)), formData);
+  } catch {
+    return { status: "unavailable", values: typedValues(formData) };
+  }
+}
+
+/**
+ * Import review form (FR-3.5, FR-3.6, FR-3.10, FR-3.11). Reads only the named summary fields,
+ * effort, and notes; no file data can arrive here because the browser reader keeps none of it
+ * (SC-005). `confirmDuplicate` is the member's "save anyway" after seeing the warning.
+ */
+export async function submitImportedActivity(formData: FormData): Promise<ImportFormState> {
+  const member = await requireMember();
+  try {
+    const result = await createImportedActivity(
+      await deps(),
+      member,
+      draftFields(formData),
+      formData.get("confirmDuplicate") === "yes",
+    );
+    if (result.status === "possible_duplicate") {
+      return { status: "possible_duplicate", values: typedValues(formData) };
+    }
+    return toFormState(result, formData);
   } catch {
     return { status: "unavailable", values: typedValues(formData) };
   }
