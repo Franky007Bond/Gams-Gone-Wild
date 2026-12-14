@@ -264,3 +264,62 @@ describe("AC-03 Settings changes only the calling member's own profile and prefe
     expect(await readOwnSettings(deps, ALICE)).toBeNull();
   });
 });
+
+describe("REQ-019 FR-13.1 the weekly-email opt-in is counted by name only", () => {
+  function counting(env: ReturnType<typeof fakeStore>, fail = false) {
+    const names: unknown[][] = [];
+    env.deps.countEvent = async (...args) => {
+      names.push(args);
+      if (fail) throw new Error("down");
+      return true;
+    };
+    return names;
+  }
+
+  it("counts setup that opts in, and does not count setup that skips the step", async () => {
+    const skipped = fakeStore();
+    const none = counting(skipped);
+    await completeSetup(skipped.deps, ALICE, SETUP);
+    expect(none).toEqual([]);
+
+    const opted = fakeStore();
+    const one = counting(opted);
+    await completeSetup(opted.deps, ALICE, { ...SETUP, weeklyEmail: "on" });
+    expect(one).toEqual([["weekly_email_opt_in"]]);
+  });
+
+  it("counts Settings only when the box goes from off to on, not on every save", async () => {
+    const env = fakeStore();
+    await completeSetup(env.deps, ALICE, SETUP);
+    const names = counting(env);
+    await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: "on" });
+    expect(names).toHaveLength(1);
+    await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: "on" });
+    expect(names).toHaveLength(1);
+    await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: null });
+    await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: "on" });
+    expect(names).toHaveLength(2);
+  });
+
+  it("a counter that fails does not turn a saved change into an error", async () => {
+    const env = fakeStore();
+    const names = counting(env, true);
+    expect(await completeSetup(env.deps, ALICE, { ...SETUP, weeklyEmail: "on" })).toEqual({
+      status: "saved",
+    });
+    expect(await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: null })).toEqual({
+      status: "saved",
+    });
+    expect(await saveMemberSettings(env.deps, ALICE, { ...SETTINGS, weeklyEmail: "on" })).toEqual({
+      status: "saved",
+    });
+    expect(names).toHaveLength(2);
+  });
+
+  it("without a counter nothing is counted and saving still works", async () => {
+    const env = fakeStore();
+    expect(await completeSetup(env.deps, ALICE, { ...SETUP, weeklyEmail: "on" })).toEqual({
+      status: "saved",
+    });
+  });
+});

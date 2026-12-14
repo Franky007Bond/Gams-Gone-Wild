@@ -2,6 +2,7 @@
 // SC-002, SC-003). Depends only on the port below, never on Supabase or Next.js types (DR-2, DR-5).
 // The member id always comes from the verified session; nothing in the input can name another
 // member, so Settings can only ever change the caller's own profile and preferences (AC-03).
+import type { AnalyticsEventName } from "@/domain/analytics-events";
 import {
   parseSettingsInput,
   parseSetupInput,
@@ -38,6 +39,17 @@ export interface ProfileStore {
 export interface ProfileDeps {
   store: ProfileStore;
   now: () => Date;
+  /** Counts an analytics event by name (FR-13.1, SC-006). Optional: absent means nothing is counted. */
+  countEvent?: (name: AnalyticsEventName) => Promise<boolean>;
+}
+
+/** A count that fails must never undo or hide a save that worked. */
+async function countOptIn(deps: ProfileDeps): Promise<void> {
+  try {
+    await deps.countEvent?.("weekly_email_opt_in");
+  } catch {
+    // Ignored: counting is best effort.
+  }
 }
 
 export type SaveResult =
@@ -79,6 +91,7 @@ export async function completeSetup(
       weeklyEmailOptIn: parsed.value.weeklyEmailOptIn,
       privacyAcknowledgedAt: deps.now().toISOString(),
     });
+    if (parsed.value.weeklyEmailOptIn) await countOptIn(deps);
     return { status: "saved" };
   } catch {
     return { status: "unavailable" };
@@ -115,8 +128,13 @@ export async function saveMemberSettings(
   try {
     // Settings is only for members who finished setup; this never creates the acknowledgement.
     if ((await setupStatus(deps, member)) !== "complete") return { status: "unavailable" };
+    const before = await deps.store.getSettings(member.id);
     await deps.store.saveProfile(member.id, parsed.value.profile);
     await deps.store.saveSettings(member.id, parsed.value.preferences);
+    // FR-13.1: an opt-in is counted when the box goes from off to on, not on every save.
+    if (parsed.value.preferences.weeklyEmailOptIn && !before?.weekly_email_opt_in) {
+      await countOptIn(deps);
+    }
     return { status: "saved" };
   } catch {
     return { status: "unavailable" };

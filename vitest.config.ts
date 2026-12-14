@@ -76,6 +76,21 @@ export default defineConfig({
           statements: 100,
         },
         "src/domain/health.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        // AGENTS.md: 100% for every ACTIVE SC Verification line (REQ-019: SC-006 allowlist and
+        // extra-field refusal, SC-001 Organizer-only dashboard).
+        "src/domain/usage.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/analytics/events.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/analytics/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },

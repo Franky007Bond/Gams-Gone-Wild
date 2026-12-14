@@ -28,6 +28,7 @@ export default async function OrganizerPage() {
     { href: "/organizer/members", label: t.tools.members },
     { href: "/organizer/trek", label: t.tools.trek },
     { href: "/organizer/health", label: t.tools.health },
+    { href: "/organizer/analytics", label: t.tools.analytics },
   ];
   return (
     <div className="gw-stack">
