@@ -217,6 +217,42 @@ export const text = {
       unavailable: "Astro tripped over a root and could not save that. Please try again.",
     },
   },
+  // Organizer member administration (REQ-005). Removal is final, so the confirmation says exactly
+  // what is deleted and what stays (FR-1.14).
+  members: {
+    title: "Manage members",
+    back: "Back to home",
+    forbidden: "Members are managed by Organizers.",
+    loading: "Astro could not load the member list just now. Please try again in a moment.",
+    listTitle: "Members",
+    you: "(you)",
+    organizer: "Organizer",
+    joined: "Joined",
+    invite: {
+      title: "Invite code",
+      explain:
+        "New people need this code to join. Share it only with the people you want to invite.",
+      current: "Current code:",
+      updated: "Set on",
+      regenerate: "Create a new invite code",
+      regenerateNote:
+        "The old code stops working for new joins. Members who already have an account are not affected.",
+      regenerated: "New invite code created.",
+    },
+    remove: {
+      action: "Remove",
+      question: "Remove this member?",
+      explain:
+        "This deletes their profile, activities, goals, favorites, and cheers for good, and ends their sessions right away. Group totals update. Earned group badges stay, and suggestions they made that were approved stay without their name. They are not notified. They can only come back as a new member with the current invite code.",
+      confirm: "Yes, remove member",
+      keep: "Keep member",
+    },
+    errors: {
+      notFound: "That member is no longer in the group.",
+      notRemovable: "Organizers cannot be removed here.",
+      unavailable: "Astro tripped over a root and could not do that. Please try again.",
+    },
+  },
   // Group feed, cheers, totals, and highlights (REQ-013). Astro lines are placeholders until the
   // Astro message system (REQ-017) supplies the real ones (FR-12.1). The group celebrates effort and
   // variety together: no ranking and no comparing people (FR-6.6), which tests/goal-tone checks.
