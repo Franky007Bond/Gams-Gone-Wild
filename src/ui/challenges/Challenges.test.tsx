@@ -183,5 +183,6 @@ describe("challenge form (FR-4.20, FR-4.23)", () => {
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(text.challenge.errors.unavailable),
     );
-  });
+    // Three complete fill-and-save flows in one test: slower than the 5 s default on a busy runner.
+  }, 20_000);
 });
