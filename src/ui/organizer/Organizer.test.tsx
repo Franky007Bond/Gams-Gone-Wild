@@ -123,7 +123,7 @@ describe("REQ-016 queue item (FR-10.2, FR-10.3, SC-009, SC-010)", () => {
         <SuggestionItem item={VIDEO} actions={actions} />
       </ul>,
     );
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img)")).toBeNull();
     expect(screen.getByLabelText("Text")).toHaveValue(VIDEO.body);
   });
 

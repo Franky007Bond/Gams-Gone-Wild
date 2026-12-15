@@ -200,7 +200,7 @@ describe("ResourceLibrary", () => {
     const { container } = render(<ResourceLibrary initial={[hostile]} actions={actions()} />);
     expect(screen.getByText(/<img src=x onerror=alert\(1\)>/)).toBeVisible();
     expect(screen.getByText("<b>bold</b>")).toBeVisible();
-    expect(container.querySelector("img, b, i")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img), b, i")).toBeNull();
     const link = container.querySelector("a")!;
     expect(link.getAttribute("href")).toBe("https://example.com/r1");
     expect(link.hasAttribute("style")).toBe(false);

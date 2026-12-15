@@ -647,53 +647,28 @@ a {
   font-size: 16px;
 }
 
-/* ---------- Astro placeholder ---------- */
+/* ---------- Astro ---------- */
 
 .gw-astro {
   display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gw-space-xs);
   flex: none;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-.gw-astro svg {
+.gw-astro img {
   display: block;
+  height: auto;
 }
 
-.gw-astro--sm svg {
+.gw-astro--sm img {
   width: 48px;
-  height: 48px;
 }
 
-.gw-astro--md svg {
+.gw-astro--md img {
   width: 72px;
-  height: 72px;
 }
 
-.gw-astro--lg svg {
+.gw-astro--lg img {
   width: 120px;
-  height: 120px;
-}
-
-.gw-astro-body {
-  fill: var(--gw-surface-container);
-  stroke: var(--gw-on-surface);
-  stroke-width: 4;
-}
-
-.gw-astro-detail {
-  fill: none;
-  stroke: var(--gw-on-surface);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.gw-astro-cheek {
-  fill: var(--gw-sunrise-pink);
 }
 
 .gw-astro-moment {

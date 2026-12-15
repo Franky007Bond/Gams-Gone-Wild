@@ -88,7 +88,7 @@ describe("feed list (FR-6.1)", () => {
     const { container } = render(
       <FeedList items={[evil]} cheerAction={vi.fn()} removeAction={vi.fn()} />,
     );
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img)")).toBeNull();
     expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeTruthy();
   });
 

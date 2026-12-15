@@ -129,10 +129,12 @@ test.describe("install and PWA boundary", () => {
     expect(state.caches).toBe(0);
   });
 
-  test("AC-04 the Astro placeholder is shown with a text alternative", async ({ page }) => {
+  test("AC-04 the Astro artwork loads and has a text alternative", async ({ page }) => {
     await page.goto("/");
     const astro = page.getByRole("img", { name: "Astro, the group mascot" });
     await expect(astro).toBeVisible();
-    await expect(astro).toHaveAttribute("data-astro", "placeholder");
+    await expect
+      .poll(() => astro.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
   });
 });
