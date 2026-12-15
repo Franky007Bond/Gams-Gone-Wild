@@ -823,4 +823,11 @@ export const text = {
     unavailableBody: "Please try again in a moment, or turn the weekly email off in Settings.",
     signIn: "Go to the app",
   },
+  // The crash screen (REQ-020). It names no cause: nothing about the error reaches the page.
+  crash: {
+    heading: "Astro hit a rough patch",
+    body: "That screen did not load. Your saved activities are safe. Please try again in a moment.",
+    retry: "Try again",
+    home: "Go to the start page",
+  },
 } as const;

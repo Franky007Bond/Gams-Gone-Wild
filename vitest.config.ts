@@ -113,6 +113,26 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for every ACTIVE SC Verification line (REQ-020: SC-007 redaction of
+        // crash, import, and recap reports; SC-015 EU-only provider address).
+        "src/domain/error-report.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/adapters/sentry.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/monitoring/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },

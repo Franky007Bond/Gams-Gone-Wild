@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActivityFormState, ImportFormState } from "@/domain/activity";
+import { getCurrentMember } from "@/server/access/commands";
 import { submitImportedActivity, submitNewActivity } from "@/server/activities/commands";
 import { reportBrowserEvent } from "@/server/analytics/commands";
+import { reportImportFailure } from "@/server/monitoring/commands";
 
 function refreshAfterSave() {
   revalidatePath("/activities");
@@ -21,11 +23,14 @@ export async function logActivityAction(
 }
 
 /**
- * FR-13.1: the browser reports that a file could not be read. Counts `import_error` and nothing
- * else: no file name, type, size, or reason leaves the device (SC-005, SC-006).
+ * FR-13.1, FR-13.4: the browser reports that a file could not be read. Counts `import_error` and
+ * sends the monitoring tool the category alone: no file name, type, size, or reason leaves the
+ * device (SC-005, SC-006, SC-007). Only a verified member can send it, so a signed-out request
+ * cannot reach the Organizer's alert inbox (SC-001). Both calls swallow their own failures.
  */
 export async function reportImportErrorAction(): Promise<void> {
-  await reportBrowserEvent({ event: "import_error" });
+  if (!(await getCurrentMember())) return;
+  await Promise.all([reportBrowserEvent({ event: "import_error" }), reportImportFailure()]);
 }
 
 /** Saves the reviewed import summary (REQ-009). A separate action so only it can mark imports. */
