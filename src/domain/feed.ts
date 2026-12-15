@@ -1,6 +1,7 @@
 // Group feed, cheers, totals, and highlights (REQ-013; FR-6.1-FR-6.8; SC-001, SC-003, SC-010).
 // Pure functions: no React, Next.js, or vendor imports (DR-2). The database views already mask
 // only-totals activities; the mappers hide them again, and nothing here ranks members.
+import { isUuid } from "./ids";
 import type { CheerRow, FeedActivityRow, GroupWeekRow, ProfileRow } from "./records";
 import { toFeedActivityView, toMemberProfileView } from "./mappers";
 import { addDays } from "./training";
@@ -18,10 +19,8 @@ export function isReactionKey(value: unknown): value is ReactionKey {
   return typeof value === "string" && (REACTION_KEYS as readonly string[]).includes(value);
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function isActivityId(value: unknown): value is string {
-  return typeof value === "string" && UUID.test(value);
+  return isUuid(value);
 }
 
 /** How many entries the feed shows. PROVISIONAL: the specification gives no page size. */

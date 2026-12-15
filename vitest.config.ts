@@ -154,6 +154,15 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for authorization checks (REQ-024: SC-002 id check, SC-012 referrer
+        // policy for the pages whose address holds a secret).
+        "src/domain/ids.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/security/headers.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },

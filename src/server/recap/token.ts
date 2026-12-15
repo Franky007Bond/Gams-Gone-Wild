@@ -2,9 +2,9 @@
 // keyed hash of it, so a link can switch off one member's weekly email and nothing else, and
 // cannot be made for another member without the secret. It carries no email, name, or data.
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { isUuid } from "@/domain/ids";
 
 const MIN_SECRET_LENGTH = 32;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PURPOSE = "weekly-email-unsubscribe:";
 
 function mac(secret: string, userId: string): Buffer {
@@ -19,7 +19,7 @@ function checkedSecret(secret: string | undefined): string {
 }
 
 export function signUnsubscribeToken(userId: string, secret: string | undefined): string {
-  if (!UUID.test(userId)) throw new Error("not a member id");
+  if (!isUuid(userId)) throw new Error("not a member id");
   return `${userId.toLowerCase()}.${mac(checkedSecret(secret), userId.toLowerCase()).toString("base64url")}`;
 }
 
@@ -29,7 +29,7 @@ export function verifyUnsubscribeToken(token: unknown, secret: string | undefine
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [userId, signature] = parts as [string, string];
-  if (!UUID.test(userId)) return null;
+  if (!isUuid(userId)) return null;
   const given = Buffer.from(signature, "base64url");
   const expected = mac(checkedSecret(secret), userId);
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;

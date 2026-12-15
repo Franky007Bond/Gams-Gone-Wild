@@ -2,6 +2,7 @@
 // functions: no React, Next.js, or vendor imports (DR-2). Nothing in here fetches or follows a
 // link. A resource address is only ever checked as text and then shown as a plain link the member
 // chooses to open, so there is no server-side fetch target and no redirect to attack (SC-009).
+import { isUuid } from "./ids";
 
 /** FR-8.1. The keys are what the database stores in resources.category, in display order. */
 export const RESOURCE_CATEGORIES = [
@@ -28,10 +29,8 @@ export const RESOURCE_NOTE_MAX_LENGTH = 300;
 export const RESOURCE_URL_MAX_LENGTH = 300;
 export const RESOURCE_QUERY_MAX_LENGTH = 100;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function isResourceId(value: unknown): value is string {
-  return typeof value === "string" && UUID.test(value);
+  return isUuid(value);
 }
 
 /** Row of public.resources as the member-facing read takes it: approved rows, these columns only. */

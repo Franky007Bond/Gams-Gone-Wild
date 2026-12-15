@@ -77,7 +77,16 @@ export async function readMemberAdmin(
       view: {
         inviteCode: invite.code,
         inviteCodeUpdatedAt: invite.updatedAt,
-        members: rows.map((row) => ({ ...row, isYou: row.id === member.id })),
+        // Copied field by field, never spread: a column an adapter returns later cannot reach the
+        // browser through this view (SC-003, SC-011).
+        members: rows.map((row) => ({
+          id: row.id,
+          displayName: row.displayName,
+          avatar: { kind: row.avatar.kind, value: row.avatar.value },
+          joinedAt: row.joinedAt,
+          isOrganizer: row.isOrganizer,
+          isYou: row.id === member.id,
+        })),
       },
     };
   } catch (error) {

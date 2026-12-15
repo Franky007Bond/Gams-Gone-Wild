@@ -2,6 +2,7 @@
 // no React, Next.js, or vendor imports (DR-2). Selection takes its randomness as a parameter so it
 // is testable. Nothing here remembers what a member saw: the "recently shown" list is supplied by
 // the member's own browser for one request and is never stored (FR-7.16).
+import { isUuid } from "./ids";
 
 /** FR-7.2. The keys are what the database stores in motivation_items.mood_tags. */
 export const MOOD_KEYS = ["tired", "no_time", "bad_weather", "sore_muscles", "just_lazy"] as const;
@@ -39,10 +40,8 @@ export const SUGGESTION_VIDEO_URL_MAX_LENGTH = 200;
 /** How many replacements are tried when a picked video cannot be used (FR-7.13). */
 export const MAX_SKIPPED_VIDEOS = 3;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function isMotivationItemId(value: unknown): value is string {
-  return typeof value === "string" && UUID.test(value);
+  return isUuid(value);
 }
 
 /** Row of public.motivation_items as the server reads it, with only the columns selection needs. */
