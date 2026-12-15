@@ -9,6 +9,7 @@ function fakeClient(opts: {
   users?: Record<string, string | null>;
   rows?: unknown[];
   lines?: { body: string }[];
+  sent?: { user_id: string }[];
   error?: boolean;
   userError?: boolean;
 }) {
@@ -18,8 +19,14 @@ function fakeClient(opts: {
     const record = (op: string, ...args: unknown[]) => calls.push({ table: name, op, args });
     const chain: Record<string, unknown> = {};
     const data = () =>
-      name === "member_settings" ? opts.settings : name === "astro_lines" ? opts.lines : opts.rows;
-    for (const op of ["select", "eq", "update", "order"]) {
+      name === "member_settings"
+        ? opts.settings
+        : name === "astro_lines"
+          ? opts.lines
+          : name === "recap_sent"
+            ? opts.sent
+            : opts.rows;
+    for (const op of ["select", "eq", "update", "order", "upsert"]) {
       chain[op] = (...args: unknown[]) => {
         record(op, ...args);
         return chain;
@@ -109,5 +116,43 @@ describe("Supabase recap store (SC-001, SC-004)", () => {
     await expect(
       createRecapStore(fakeClient({ error: true }).client).setWeeklyEmail("u1", false),
     ).rejects.toThrow("could not change");
+  });
+
+  it("SC-014 reads the sent record of one ISO week only", async () => {
+    const { client, calls } = fakeClient({ sent: [{ user_id: "a" }, { user_id: "b" }] });
+    const sent = await createRecapStore(client).listSentMemberIds({ year: 2026, week: 51 });
+    expect(sent).toEqual(new Set(["a", "b"]));
+    expect(calls).toContainEqual({ table: "recap_sent", op: "eq", args: ["iso_year", 2026] });
+    expect(calls).toContainEqual({ table: "recap_sent", op: "eq", args: ["iso_week", 51] });
+    expect(
+      await createRecapStore(fakeClient({}).client).listSentMemberIds({ year: 2026, week: 51 }),
+    ).toEqual(new Set());
+    await expect(
+      createRecapStore(fakeClient({ error: true }).client).listSentMemberIds({
+        year: 2026,
+        week: 51,
+      }),
+    ).rejects.toThrow("could not read the sent record");
+  });
+
+  it("SC-014 writes the sent record once per member and week, ignoring a duplicate", async () => {
+    const { client, calls } = fakeClient({});
+    await createRecapStore(client).recordSent("u1", { year: 2026, week: 51 });
+    expect(calls).toEqual([
+      {
+        table: "recap_sent",
+        op: "upsert",
+        args: [
+          { user_id: "u1", iso_year: 2026, iso_week: 51 },
+          { onConflict: "user_id,iso_year,iso_week", ignoreDuplicates: true },
+        ],
+      },
+    ]);
+    await expect(
+      createRecapStore(fakeClient({ error: true }).client).recordSent("u1", {
+        year: 2026,
+        week: 51,
+      }),
+    ).rejects.toThrow("could not write the sent record");
   });
 });

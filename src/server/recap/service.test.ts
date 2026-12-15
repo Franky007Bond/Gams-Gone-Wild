@@ -46,6 +46,8 @@ interface Fake {
   store: RecapStore;
   optedIn: Set<string>;
   setCalls: [string, boolean][];
+  /** The sent record: "year-week:member". */
+  record: Set<string>;
 }
 
 function fake(): Fake {
@@ -61,6 +63,7 @@ function fake(): Fake {
     [CARA]: [activity(CARA, "2026-12-16", 555, 55.5, 5555)],
   };
   const setCalls: [string, boolean][] = [];
+  const record = new Set<string>();
   const store: RecapStore = {
     listOptedInMembers: async () =>
       [ALICE, BOB, CARA].filter((id) => optedIn.has(id)).map((id) => ({ id, email: emails[id]! })),
@@ -70,8 +73,17 @@ function fake(): Fake {
       setCalls.push([userId, enabled]);
       if (!enabled) optedIn.delete(userId);
     },
+    listSentMemberIds: async (week) =>
+      new Set(
+        [...record]
+          .filter((entry) => entry.startsWith(`${week.year}-${week.week}:`))
+          .map((entry) => entry.split(":")[1]!),
+      ),
+    recordSent: async (userId, week) => {
+      record.add(`${week.year}-${week.week}:${userId}`);
+    },
   };
-  return { store, optedIn, setCalls };
+  return { store, optedIn, setCalls, record };
 }
 
 function deps(store: RecapStore, over: Partial<RecapDeps> = {}) {
@@ -117,7 +129,7 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
     const { deps: d, sent } = deps(store);
     const run = await sendWeeklyRecaps(d);
     expect(sent.map((m) => m.to)).toEqual(["alice@example.com"]);
-    expect(run).toEqual({ considered: 1, sent: 1, failed: 0 });
+    expect(run).toEqual({ considered: 1, sent: 1, skipped: 0, failed: 0 });
   });
 
   it("AC-04 never puts one member's numbers in another member's email", async () => {
@@ -146,16 +158,82 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
     }
   });
 
-  it("passes the idempotency key REQ-022 supplies", async () => {
+  it("AC-02 passes the same idempotency key for the same member and ISO week", async () => {
     const { store } = fake();
-    const { deps: d, sent } = deps(store, {
-      idempotencyKey: (userId, week) => `recap-${userId}-${week.weekStart}`,
-    });
+    const { deps: d, sent } = deps(store);
     await sendWeeklyRecaps(d);
+    // 2026-12-14 to 2026-12-20 is ISO week 51 of 2026.
     expect(sent.map((m) => m.idempotencyKey)).toEqual([
-      `recap-${ALICE}-2026-12-14`,
-      `recap-${BOB}-2026-12-14`,
+      `weekly-recap/2026-W51/${ALICE}`,
+      `weekly-recap/2026-W51/${BOB}`,
     ]);
+  });
+
+  it("AC-02 sends at most one email per member and ISO week when triggered twice", async () => {
+    const { store, record } = fake();
+    const { deps: d, sent } = deps(store);
+    const first = await sendWeeklyRecaps(d);
+    const second = await sendWeeklyRecaps(d);
+    expect(first).toEqual({ considered: 2, sent: 2, skipped: 0, failed: 0 });
+    expect(second).toEqual({ considered: 2, sent: 0, skipped: 2, failed: 0 });
+    expect(sent).toHaveLength(2);
+    expect([...record].sort()).toEqual([`2026-51:${ALICE}`, `2026-51:${BOB}`]);
+  });
+
+  it("AC-02 sends again the next ISO week", async () => {
+    const { store } = fake();
+    const { deps: d, sent } = deps(store);
+    await sendWeeklyRecaps(d);
+    await sendWeeklyRecaps({ ...d, now: () => new Date("2026-12-27T16:00:00Z") });
+    expect(sent).toHaveLength(4);
+    expect(sent[2]!.idempotencyKey).toBe(`weekly-recap/2026-W52/${ALICE}`);
+  });
+
+  it("AC-02 skips only the members already sent and sends the rest, without a pause for a skip", async () => {
+    const { store, record } = fake();
+    record.add(`2026-51:${ALICE}`);
+    const pause = vi.fn(async () => {});
+    const { deps: d, sent } = deps(store, { pause });
+    const run = await sendWeeklyRecaps(d);
+    expect(sent.map((m) => m.to)).toEqual(["bob@example.com"]);
+    expect(run).toEqual({ considered: 2, sent: 1, skipped: 1, failed: 0 });
+    expect(pause).not.toHaveBeenCalled();
+  });
+
+  it("AC-05 writes no sent record for a failed send, and sends nothing a second time for the others", async () => {
+    const { store, record } = fake();
+    const send = vi.fn(async (message: EmailMessage) => message.to !== "alice@example.com");
+    const { deps: d } = deps(store, { email: { send } });
+    const run = await sendWeeklyRecaps(d);
+    expect(run).toEqual({ considered: 2, sent: 1, skipped: 0, failed: 1 });
+    expect([...record]).toEqual([`2026-51:${BOB}`]);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a member as sent when only the sent record could not be written", async () => {
+    const { store } = fake();
+    const broken: RecapStore = {
+      ...store,
+      recordSent: async () => {
+        throw new Error("db down");
+      },
+    };
+    const { deps: d, sent } = deps(broken);
+    const run = await sendWeeklyRecaps(d);
+    expect(run).toEqual({ considered: 2, sent: 2, skipped: 0, failed: 0 });
+    expect(sent).toHaveLength(2);
+  });
+
+  it("sends nothing when the sent record cannot be read", async () => {
+    const { store } = fake();
+    const { deps: d, sent } = deps({
+      ...store,
+      listSentMemberIds: async () => {
+        throw new Error("db down");
+      },
+    });
+    await expect(sendWeeklyRecaps(d)).rejects.toThrow("db down");
+    expect(sent).toEqual([]);
   });
 
   it("does not retry a failed send and carries on with the next member", async () => {
@@ -164,7 +242,7 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
     const { deps: d } = deps(store, { email: { send } });
     const run = await sendWeeklyRecaps(d);
     expect(send).toHaveBeenCalledTimes(2);
-    expect(run).toEqual({ considered: 2, sent: 1, failed: 1 });
+    expect(run).toEqual({ considered: 2, sent: 1, skipped: 0, failed: 1 });
   });
 
   it("counts a member whose data cannot be read as failed and still sends the others", async () => {
@@ -179,7 +257,7 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
     const { deps: d, sent } = deps(broken);
     const run = await sendWeeklyRecaps(d);
     expect(sent.map((m) => m.to)).toEqual(["bob@example.com"]);
-    expect(run).toEqual({ considered: 2, sent: 1, failed: 1 });
+    expect(run).toEqual({ considered: 2, sent: 1, skipped: 0, failed: 1 });
   });
 
   it("sends nothing and counts failures when the unsubscribe secret is missing", async () => {
@@ -187,13 +265,13 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
     const { deps: d, sent } = deps(store, { unsubscribeSecret: undefined });
     const run = await sendWeeklyRecaps(d);
     expect(sent).toEqual([]);
-    expect(run).toEqual({ considered: 2, sent: 0, failed: 2 });
+    expect(run).toEqual({ considered: 2, sent: 0, skipped: 0, failed: 2 });
   });
 
   it("returns only counts, nothing about a member", async () => {
     const { store } = fake();
     const run = await sendWeeklyRecaps(deps(store).deps);
-    expect(Object.keys(run).sort()).toEqual(["considered", "failed", "sent"]);
+    expect(Object.keys(run).sort()).toEqual(["considered", "failed", "sent", "skipped"]);
   });
 
   it("pauses between sends but not before the first", async () => {
@@ -206,14 +284,14 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
   });
 
   it("still sends when the Astro catalogue is empty or unreadable", async () => {
-    const { store } = fake();
     for (const listAstroLines of [
       async () => [] as string[],
       async (): Promise<string[]> => {
         throw new Error("down");
       },
     ]) {
-      const { deps: d, sent } = deps({ ...store, listAstroLines });
+      // A fresh store each time: the sent record of the first run would skip every member.
+      const { deps: d, sent } = deps({ ...fake().store, listAstroLines });
       await sendWeeklyRecaps(d);
       expect(sent[0]!.text).toContain("Astro is cheering you on");
     }
@@ -241,7 +319,12 @@ describe("sendWeeklyRecaps (FR-9.3)", () => {
   it("handles an empty group", async () => {
     const { store, optedIn } = fake();
     optedIn.clear();
-    expect(await sendWeeklyRecaps(deps(store).deps)).toEqual({ considered: 0, sent: 0, failed: 0 });
+    expect(await sendWeeklyRecaps(deps(store).deps)).toEqual({
+      considered: 0,
+      sent: 0,
+      skipped: 0,
+      failed: 0,
+    });
   });
 });
 

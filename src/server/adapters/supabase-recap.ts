@@ -2,7 +2,7 @@
 // the service-role client because the recap runs without a member session (scheduled trigger,
 // REQ-022) and the unsubscribe link is followed by someone who may not be signed in. Every read
 // is scoped to one member by an explicit filter, and the only write turns a member's own weekly
-// email setting off.
+// email setting off, plus the per-week sent record (REQ-022, SC-014).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActivityRow } from "@/domain/records";
 import type { RecapStore } from "@/server/recap/service";
@@ -52,6 +52,27 @@ export function createRecapStore(client: SupabaseClient = createAdminClient()): 
         .eq("active", true);
       if (error) throw new Error("could not list Astro lines");
       return (data ?? []).map((row) => String(row.body));
+    },
+
+    async listSentMemberIds(week) {
+      const { data, error } = await client
+        .from("recap_sent")
+        .select("user_id")
+        .eq("iso_year", week.year)
+        .eq("iso_week", week.week);
+      if (error) throw new Error("could not read the sent record");
+      return new Set((data ?? []).map((row) => String(row.user_id)));
+    },
+
+    async recordSent(userId, week) {
+      // The primary key is (user, year, week): a second write for the same week changes nothing.
+      const { error } = await client
+        .from("recap_sent")
+        .upsert(
+          { user_id: userId, iso_year: week.year, iso_week: week.week },
+          { onConflict: "user_id,iso_year,iso_week", ignoreDuplicates: true },
+        );
+      if (error) throw new Error("could not write the sent record");
     },
 
     async setWeeklyEmail(userId, enabled) {

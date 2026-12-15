@@ -7,7 +7,6 @@ import { createRecapStore } from "@/server/adapters/supabase-recap";
 import {
   sendWeeklyRecaps,
   unsubscribeByToken,
-  type RecapDeps,
   type RecapRun,
   type UnsubscribeResult,
 } from "./service";
@@ -19,13 +18,13 @@ function siteUrl(env: Record<string, string | undefined>): string {
 }
 
 /**
- * FR-9.3: sends this week's recap to every opted-in member. Called by the protected scheduled
- * handler that REQ-022 adds, which also owns the trigger check and the sent record. A failed run,
- * or one where some emails were not accepted, is reported to monitoring here (REQ-020), so the
- * handler needs no report of its own. Returns counts only; throws when the run cannot start.
+ * FR-9.3: sends this week's recap to every opted-in member who has not had it yet. Called by the
+ * protected scheduled handler (REQ-022), which owns the trigger check. A failed run, or one where
+ * some emails were not accepted, is reported to monitoring here (REQ-020, SC-007), so the handler
+ * needs no report of its own. Nothing is retried. Returns counts only; throws when the run cannot
+ * start.
  */
 export async function runWeeklyRecap(
-  overrides: Partial<Pick<RecapDeps, "idempotencyKey">> = {},
   env: Record<string, string | undefined> = process.env,
 ): Promise<RecapRun> {
   let run: RecapRun;
@@ -38,7 +37,6 @@ export async function runWeeklyRecap(
       siteUrl: siteUrl(env),
       unsubscribeSecret: env.UNSUBSCRIBE_SECRET,
       pause: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      ...overrides,
     });
   } catch (error) {
     // The run could not start or the member list could not be read (FR-13.6).
