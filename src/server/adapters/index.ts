@@ -7,9 +7,26 @@ export interface PersistenceAdapter {
   readonly kind: "persistence";
 }
 
-/** Transactional email (Resend). Methods are defined by REQ-021. */
+/** One transactional email (REQ-021). Plain values only: no vendor types. */
+export interface EmailMessage {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  /** Adds the List-Unsubscribe header for this address when present (FR-9.4). */
+  unsubscribeUrl?: string;
+  /** Makes a repeated send of the same message a no-op at the provider (SC-014, REQ-022). */
+  idempotencyKey?: string;
+}
+
+/** Transactional email (Resend), implemented in ./resend (REQ-021). */
 export interface EmailAdapter {
   readonly kind: "email";
+  /**
+   * True when the provider accepted the message. Never throws and never retries: a failure comes
+   * back as false with no provider detail, so nothing about the provider reaches a caller (SC-004).
+   */
+  send(message: EmailMessage): Promise<boolean>;
 }
 
 /** Error monitoring (Sentry). Methods and redaction are defined by REQ-020. */

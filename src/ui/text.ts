@@ -776,4 +776,51 @@ export const text = {
       weekly_email_opt_in: "Weekly email switched on",
     },
   },
+  // Weekly recap email (REQ-021; FR-9.3, FR-9.4). Warm, silly, never shaming (FR-12.2). Astro uses
+  // they/them. The Astro line itself comes from the runtime catalogue; `astroFallback` is only
+  // used while the catalogue has no active line for the moment.
+  recap: {
+    subject: "Your week with Gams Gone Wild",
+    heading: "Your week in numbers",
+    weekOf: (from: string, to: string) => `${from} to ${to}`,
+    sessions: "Activities",
+    time: "Time",
+    distance: "Distance",
+    ascent: "Ascent",
+    astroLabel: "A word from Astro",
+    astroFallback: "Astro is cheering you on, whatever the week looked like.",
+    nudgeLabel: "For the coming week",
+    nudges: {
+      quiet_week:
+        "A quiet week is a fine week. When you feel like it, even a short walk is a great way to start the next one.",
+      first_week:
+        "This is your first week on the books. Keep it just like this and the rest will follow.",
+      light:
+        "A lighter week than usual. Nothing to fix: this week, maybe add one easy outing you will enjoy.",
+      steady:
+        "A steady week. Keep that rhythm going and plan one thing you are looking forward to.",
+      strong:
+        "A big week. Plan an easy day or two so your legs enjoy the next one as much as this one.",
+    },
+    unsubscribeIntro: "Do not want this email any more?",
+    unsubscribeLink: "Turn off the weekly email",
+    footer: "You get this because you switched on the weekly email in Settings.",
+  },
+  // Unsubscribe page reached from the weekly email (REQ-021, FR-9.4). Shows nothing about the
+  // member: the link only says what pressing the button does.
+  unsubscribe: {
+    title: "Weekly email",
+    confirmHeading: "Turn off the weekly email?",
+    confirmBody:
+      "You will not get the Sunday recap any more. You can switch it back on in Settings whenever you like.",
+    confirmButton: "Turn off the weekly email",
+    doneHeading: "The weekly email is off",
+    doneBody: "You will not get the Sunday recap any more. You can switch it back on in Settings.",
+    invalidHeading: "That link did not work",
+    invalidBody:
+      "The link is incomplete or has been changed. You can turn the weekly email off in Settings after you sign in.",
+    unavailableHeading: "Astro could not do that right now",
+    unavailableBody: "Please try again in a moment, or turn the weekly email off in Settings.",
+    signIn: "Go to the app",
+  },
 } as const;

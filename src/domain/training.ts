@@ -239,7 +239,7 @@ function roundOne(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-function sumTotals(sessions: readonly TrainingSession[]): Totals {
+export function sumTotals(sessions: readonly TrainingSession[]): Totals {
   let minutes = 0;
   let distance = 0;
   let ascent = 0;
