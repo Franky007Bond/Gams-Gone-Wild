@@ -312,7 +312,7 @@ describe("activity summary", () => {
     const hostile = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
     const { container } = render(<ActivitySummary activity={{ ...view, notes: hostile }} />);
     expect(screen.getByText(hostile)).toBeInTheDocument();
-    expect(container.querySelector("img, script")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img), script")).toBeNull();
   });
 
   it("shows the key numbers, and the imported, estimated, and only-totals tags", () => {

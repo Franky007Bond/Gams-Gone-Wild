@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe("application shell routes", () => {
-  it("AC-01 home page renders the app heading and the Astro placeholder", async () => {
+  it("AC-01 home page renders the app heading and the Astro artwork", async () => {
     readGoalsIfSignedIn.mockResolvedValue({
       weekStart: "2026-12-14",
       weekEnd: "2026-12-20",
@@ -34,10 +34,8 @@ describe("application shell routes", () => {
     });
     render(await HomePage());
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
-    expect(screen.getAllByRole("img", { name: /Astro/ })[0]).toHaveAttribute(
-      "data-astro",
-      "placeholder",
-    );
+    const astro = screen.getAllByRole("img", { name: /Astro/ })[0];
+    expect(decodeURIComponent(astro.getAttribute("src") ?? "")).toContain("/astro/astro-wave.png");
   });
 
   it("REQ-011 home shows the goal cards when goals load", async () => {
@@ -73,7 +71,7 @@ describe("application shell routes", () => {
     readGoalsIfSignedIn.mockResolvedValue(null);
     render(await HomePage());
     expect(screen.getByRole("heading", { level: 1, name: "Gams Gone Wild" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Astro/ })).toHaveAttribute("data-astro", "placeholder");
+    expect(screen.getByRole("img", { name: /Astro/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Your week" })).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
   });

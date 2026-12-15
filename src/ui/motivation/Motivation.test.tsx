@@ -63,7 +63,9 @@ describe("AC-04 a video loads nothing until the member taps play", () => {
     );
     expect(screen.getByText(t.video.notice)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.video.play })).toBeInTheDocument();
-    expect(container.querySelector("iframe, img, video, script, link, source")).toBeNull();
+    expect(
+      container.querySelector("iframe, img:not(.gw-astro-img), video, script, link, source"),
+    ).toBeNull();
     expect(container.innerHTML).not.toContain("youtube");
   });
 
@@ -299,7 +301,7 @@ describe("item types and failure states", () => {
     const { container } = render(<MotivationExperience actions={a} />);
     await press(t.skipMood);
     await screen.findAllByText(hostile);
-    expect(container.querySelector("img, script")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img), script")).toBeNull();
   });
 
   it("says so kindly and offers a next step when the library is empty", async () => {
@@ -391,7 +393,7 @@ describe("saved items on the profile", () => {
   it("lists items as text, shows a video by its description only, and loads nothing external", () => {
     const { container } = render(<FavoritesList items={saved} removeAction={() => {}} />);
     expect(screen.getByText("<b>Onward</b>")).toBeInTheDocument();
-    expect(container.querySelector("b, iframe, img, a")).toBeNull();
+    expect(container.querySelector("b, iframe, img:not(.gw-astro-img), a")).toBeNull();
     expect(screen.getByText("Goat clip")).toBeInTheDocument();
     expect(screen.getByText("John Muir")).toBeInTheDocument();
   });

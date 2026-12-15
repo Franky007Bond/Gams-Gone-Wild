@@ -121,7 +121,7 @@ components:
 
 The visual system should feel like a well-made trail sticker: optimistic, tactile, a little cheeky, and immediately useful. The emotional target is encouragement without pressure. Use bold outlines, friendly proportions, large controls, and small mountain or trail-marker details. Keep the visual system calm enough for health-related training data.
 
-The app name is **Gams Gone Wild**. Astro is the mascot and message voice. Use of Astro is resolved under DQ-1; the official artwork is not yet delivered. Until it is, the swappable Astro component (FR-12.7) shows a neutral placeholder: a simple friendly shape labelled "Astro" that does not imitate the Salesforce character. Astro messages work normally.
+The app name is **Gams Gone Wild**. Astro is the mascot and message voice. The official Astro artwork is approved and delivered under DQ-1: twelve static transparent PNG poses in `public/astro/`, mapped to pose keys in DQ-1. The swappable Astro component (FR-12.7) renders them. Animated variants (GIF, WebP, APNG) are not used.
 
 ## Colors
 
@@ -203,7 +203,7 @@ Component patterns stay implementation-neutral:
 - **Inputs and filters:** High-contrast label above the control, 48 px minimum height, visible focus ring, concise helper or error text below. Type chips are rounded and keep a text label alongside any icon.
 - **Progress and charts:** Show value, unit, and a text label in addition to bars, color, or shape. Trend-hint behavior is specified by FR-4.11; the light, steady, and strong labels by FR-4.7.
 - **Badges and stickers:** Use the deep base with a pink or orange accent detail and a short label. Keep the mark readable at small size; do not turn badges into tiny illustrations without text.
-- **Astro moments:** Pair a pose with a short message and an accessible text alternative. Until the DQ-1 artwork is delivered, use the neutral placeholder; the avatar picker is emoji-only (FR-1.8).
+- **Astro moments:** Pair a pose with a short message and an accessible text alternative. Use the DQ-1 poses; the avatar picker offers emoji and Astro poses (FR-1.8).
 - **Navigation:** Phone uses the source-defined bottom bar with Log as the emphasized centre action. Desktop uses the source-defined sidebar and prominent Log activity action.
 
 ## Do's and Don'ts
@@ -221,7 +221,7 @@ Component patterns stay implementation-neutral:
 
 ## Open Questions
 
-- **DQ-1 — Astro artwork: RESOLVED (use of Astro); artwork delivery pending.** The project owner checked Salesforce's brand guidelines (Brand Central) and Astro is used. The owner supplies 12 transparent PNG or SVG poses named `astro-<pose>.png` (square 1024 × 1024 canvas recommended, at least 1,024 px on the longer side): wave, cheer, celebrate, highfive, flex, hike, think, sleep, point, oops, summit, snack. Until the files are delivered and added, the neutral placeholder and emoji-only avatar picker stay in force.
+- **DQ-1 — Astro artwork: RESOLVED.** The project owner checked Salesforce's brand guidelines (Brand Central) and supplied twelve static transparent PNGs (1024 × 1024) in `public/astro/`. Pose key to file: `wave` → `astro-wave.png`, `cheer` → `astro-armsup.png`, `celebrate` → `astro-jumping.png`, `highfive` → `astro-high5.png`, `flex` → `astro-flexing.png`, `hike` → `astro-walking.png`, `think` → `astro-thinking.png`, `sleep` → `astro-napping.png`, `point` → `astro-pointing.png`, `oops` → `astro-tripped.png`, `summit` → `astro-flag.png`, `snack` → `astro-snack.png`. Pose keys are what message lines and the avatar setting store. The files are unoptimized (about 2 MB each); optimizing them before launch is recommended, not required.
 - **DQ-3 — Content inputs:** see Requirements OQ-1 (**DEFERRED**). The quote set is resolved in FR-7.17.
 - **DQ-4 — Badge and trend tuning:** launch values are FR-4.7 and FR-5.13. Post-launch tuning is **DEFERRED** under Requirements OQ-2.
 - **DQ-5 — Group health privacy:** see FR-13.7. Status: **RESOLVED**.

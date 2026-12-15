@@ -22,7 +22,6 @@ export const text = {
     title: "More",
   },
   astro: {
-    name: "Astro",
     alt: "Astro, the group mascot",
   },
   // Shell placeholder until the home screen requirement supplies real Astro lines (FR-12.1).

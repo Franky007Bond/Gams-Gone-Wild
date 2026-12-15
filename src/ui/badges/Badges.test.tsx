@@ -95,7 +95,7 @@ describe("badge shelf (FR-5.5)", () => {
       teasers: [],
     };
     const { container } = render(<BadgeShelf view={hostile} />);
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("img:not(.gw-astro-img)")).toBeNull();
     expect(container.querySelector("b")).toBeNull();
     expect(screen.getByText("<b>bold</b>")).toBeInTheDocument();
   });

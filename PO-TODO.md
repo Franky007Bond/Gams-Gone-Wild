@@ -34,7 +34,8 @@ Derived from the 2026-12-11 decision session. Spec IDs point to the governing ru
 ## 4. Not launch-blocking
 
 - [x] Check Salesforce brand guidelines for Astro (DQ-1).
-- [ ] Supply the 12 Astro poses as `astro-<pose>.png` or SVG (square 1024 × 1024 recommended): wave, cheer, celebrate, highfive, flex, hike, think, sleep, point, oops, summit, snack. Until then the app shows a placeholder and emoji avatars.
+- [x] Supply the 12 Astro poses in `public/astro/` (DQ-1).
+- [ ] Optional before launch: optimize the Astro PNGs (about 2 MB each).
 - [ ] Fix the typo "Games Gone Wild" in `_docs/REQUIREMENTS.md` line 5.
 
 ## 5. After launch
