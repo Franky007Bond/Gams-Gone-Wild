@@ -21,7 +21,7 @@ export const SEED_TABLES = {
   },
   astro_lines: {
     conflictColumn: "seed_key",
-    columns: ["seed_key", "situation", "body", "active"],
+    columns: ["seed_key", "situation", "body", "pose", "active"],
   },
   resources: {
     conflictColumn: "seed_key",

@@ -58,6 +58,12 @@ vi.mock("@/server/analytics/events", () => ({
 vi.mock("@/server/adapters/supabase-activities", () => ({ createActivityStore: built }));
 vi.mock("@/server/adapters/supabase-analysis", () => ({ createAnalysisStore: built }));
 vi.mock("@/server/adapters/supabase-usage", () => ({ createUsageStore: built }));
+vi.mock("@/server/adapters/supabase-astro", () => ({
+  createAstroStores: () => {
+    state.built++;
+    return { store: state.store, admin: state.store };
+  },
+}));
 vi.mock("@/server/adapters/supabase-badges", () => ({
   createBadgeReadStore: built,
   createBadgeAwardStore: built,
@@ -87,6 +93,7 @@ vi.mock("@/server/adapters/supabase-trek", () => ({ createTrekStore: built }));
 import * as activities from "@/server/activities/commands";
 import * as analysis from "@/server/analysis/commands";
 import * as analytics from "@/server/analytics/commands";
+import * as astro from "@/server/astro/commands";
 import * as badges from "@/server/badges/commands";
 import * as challenges from "@/server/challenges/commands";
 import * as feed from "@/server/feed/commands";
@@ -145,6 +152,11 @@ const INVOKE: Record<string, Invoker> = {
   "analysis.submitGroupComparison": (i) => analysis.submitGroupComparison(f(i)),
   "analytics.reportBrowserEvent": () => analytics.reportBrowserEvent({ event: "page_view" }),
   "analytics.readUsageAnalyticsView": () => analytics.readUsageAnalyticsView(),
+  "astro.readAstroContext": () => astro.readAstroContext(),
+  "astro.readAstroAdminView": () => astro.readAstroAdminView(),
+  "astro.submitAstroLineAdd": (i) => astro.submitAstroLineAdd(f(i)),
+  "astro.submitAstroLineSave": (i) => astro.submitAstroLineSave(i.id, f(i)),
+  "astro.submitAstroLineRemoval": (i) => astro.submitAstroLineRemoval(i.id),
   "badges.readOwnShelf": () => badges.readOwnShelf(),
   "badges.readGroupBadgesIfSignedIn": () => badges.readGroupBadgesIfSignedIn(),
   "challenges.readChallengesIfSignedIn": () => challenges.readChallengesIfSignedIn(),
@@ -215,6 +227,8 @@ const memberOnly = rows.filter((row) => row.access === "member" || row.access ==
 
 /** Operations that take an id from the browser. */
 const WITH_ID = [
+  "astro.submitAstroLineSave",
+  "astro.submitAstroLineRemoval",
   "activities.submitActivityEdit",
   "activities.submitActivityDelete",
   "activities.readOwnActivity",
@@ -375,6 +389,7 @@ describe("AC-02 AC-05 forged identity, role, and ownership claims are ignored", 
 
 describe("AC-02 a refused or empty form makes no change", () => {
   const FORMS = [
+    "astro.submitAstroLineAdd",
     "activities.submitNewActivity",
     "activities.submitImportedActivity",
     "challenges.submitChallenge",

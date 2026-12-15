@@ -59,6 +59,13 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
     reportBrowserEvent: { access: "member-optional" },
     readUsageAnalyticsView: organizer("analytics", "readUsageAnalytics"),
   },
+  astro: {
+    readAstroContext: { access: "member-optional" },
+    readAstroAdminView: organizer("astro", "readAstroAdmin"),
+    submitAstroLineAdd: organizer("astro", "addAstroLine"),
+    submitAstroLineSave: organizer("astro", "saveAstroLine"),
+    submitAstroLineRemoval: organizer("astro", "removeAstroLine"),
+  },
   badges: {
     readOwnShelf: { access: "member" },
     readGroupBadgesIfSignedIn: { access: "member-optional" },

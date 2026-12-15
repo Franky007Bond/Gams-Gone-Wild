@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "table": "motivation_items",
+  "rows": [
+    {
+      "seed_key": "pep-talk-01",
+      "kind": "pep_talk",
+      "body": "Every big mountain is climbed one step at a time. Today, one step is plenty.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["tired", "just_lazy"]
+    },
+    {
+      "seed_key": "pep-talk-02",
+      "kind": "pep_talk",
+      "body": "You don't have to feel ready. Boots on, door open, Astro will meet you outside.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["just_lazy", "tired"]
+    },
+    {
+      "seed_key": "pep-talk-03",
+      "kind": "pep_talk",
+      "body": "Ten minutes counts. Ten minutes is a whole walk, and the mountains notice.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["no_time"]
+    },
+    {
+      "seed_key": "pep-talk-04",
+      "kind": "pep_talk",
+      "body": "No time for a long session? A quick stroll still adds a stone to the trail.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["no_time"]
+    },
+    {
+      "seed_key": "pep-talk-05",
+      "kind": "pep_talk",
+      "body": "Rain makes the best stories. A short walk in a jacket is basically an adventure.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["bad_weather"]
+    },
+    {
+      "seed_key": "pep-talk-06",
+      "kind": "pep_talk",
+      "body": "Bad weather outside? Stairs, a living room march, and a stretch all count.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["bad_weather"]
+    },
+    {
+      "seed_key": "pep-talk-07",
+      "kind": "pep_talk",
+      "body": "Sore legs are saying hello. A gentle walk and a stretch can be a friendly reply.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["sore_muscles"]
+    },
+    {
+      "seed_key": "pep-talk-08",
+      "kind": "pep_talk",
+      "body": "Taking it easy is a skill too. Astro is proud of every kind of day you choose.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["sore_muscles", "tired"]
+    },
+    {
+      "seed_key": "pep-talk-09",
+      "kind": "pep_talk",
+      "body": "Tired is allowed. Start tiny: if it still feels heavy after five minutes, you can rest.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": ["tired"]
+    },
+    {
+      "seed_key": "pep-talk-10",
+      "kind": "pep_talk",
+      "body": "Astro believes in the crew, and the crew believes in you. Even a small hike keeps the trek close.",
+      "attribution": null,
+      "video_url": null,
+      "mood_tags": []
+    }
+  ]
+}

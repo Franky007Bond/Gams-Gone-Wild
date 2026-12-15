@@ -154,6 +154,15 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for authorization checks (REQ-017: SC-016 Organizer-only Astro line
+        // writes) and the selection rules (FR-12.3 Quiet Astro, FR-12.4 no repeat of the last five).
+        "src/domain/astro-lines.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/astro/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
         // AGENTS.md: 100% for authorization checks (REQ-024: SC-002 id check, SC-012 referrer
         // policy for the pages whose address holds a secret).
         "src/domain/ids.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },

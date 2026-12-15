@@ -45,7 +45,7 @@ export function ChallengeCard({ view }: { view: ChallengesView }) {
       {view.active ? (
         <Progress challenge={view.active} />
       ) : (
-        <AstroMoment message={text.challenge.homeEmpty} />
+        <AstroMoment message={text.challenge.homeEmpty} situation="empty" keepMessage />
       )}
     </section>
   );

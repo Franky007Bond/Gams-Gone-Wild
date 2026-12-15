@@ -48,7 +48,7 @@ export default async function HomePage() {
   return (
     <>
       <h1>{text.appName}</h1>
-      <AstroMoment message={text.homePlaceholder} />
+      <AstroMoment message={text.homePlaceholder} situation="home" />
       {member.value ? (
         <section className="gw-card gw-stack" aria-labelledby="home-motivation-title">
           <h2 id="home-motivation-title">{text.motivation.title}</h2>

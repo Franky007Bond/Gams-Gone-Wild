@@ -681,6 +681,16 @@ a {
   margin: 0;
 }
 
+.gw-astro-moment div > p + p {
+  margin-top: var(--gw-space-xs);
+}
+
+/* Quiet Astro: a celebration stays, but small (FR-12.3). */
+.gw-astro-moment--quiet {
+  padding-block: var(--gw-space-sm);
+  font-size: 0.9em;
+}
+
 /* ---------- Reduced motion (NFR-3.7) ---------- */
 
 @media (prefers-reduced-motion: reduce) {

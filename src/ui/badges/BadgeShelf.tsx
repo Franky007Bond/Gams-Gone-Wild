@@ -44,7 +44,7 @@ export function BadgeShelf({ view }: { view: BadgeShelfView }) {
       <section className="gw-stack" aria-labelledby="badges-earned-title">
         <h2 id="badges-earned-title">{text.badges.earnedTitle}</h2>
         {view.earned.length === 0 ? (
-          <AstroMoment message={text.badges.emptyEarned} />
+          <AstroMoment message={text.badges.emptyEarned} situation="empty" keepMessage />
         ) : (
           <ul className="gw-goals">
             {view.earned.map((badge) => (

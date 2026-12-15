@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { readAstroContext } from "@/server/astro/commands";
 import { needsSetup } from "@/server/profile/commands";
 import { PageViewTracker } from "@/ui/analytics/PageViewTracker";
+import { AstroProvider } from "@/ui/astro/AstroProvider";
 import { AppShell } from "@/ui/shell/AppShell";
 import { reportEventAction } from "./actions";
 
@@ -11,12 +13,17 @@ import { reportEventAction } from "./actions";
 // normal app access (FR-1.7, FR-1.9). That redirect steers people; it is not the access control,
 // which stays on the server for every read and write (SC-001). The Organizer entry stays hidden
 // until the role read model supplies `isOrganizer`; the server enforces Organizer access either way.
+// The live Astro lines and the member's Quiet Astro setting are read once here and handed to every
+// Astro moment below (FR-12.1, FR-12.3); if either cannot be read, moments show their fixed text.
 export default async function AppLayout({ children }: { children: ReactNode }) {
   if (await needsSetup()) redirect("/setup");
+  const astro = await readAstroContext();
   return (
-    <AppShell>
-      <PageViewTracker report={reportEventAction} />
-      {children}
-    </AppShell>
+    <AstroProvider lines={astro?.lines ?? []} quiet={astro?.quiet ?? false}>
+      <AppShell>
+        <PageViewTracker report={reportEventAction} />
+        {children}
+      </AppShell>
+    </AstroProvider>
   );
 }

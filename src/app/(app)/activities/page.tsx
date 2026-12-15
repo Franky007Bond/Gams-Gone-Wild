@@ -13,7 +13,7 @@ export default async function ActivitiesPage() {
       <h1>{text.activity.listTitle}</h1>
       {activities.length === 0 ? (
         <div className="gw-stack">
-          <AstroMoment message={text.activity.emptyList} />
+          <AstroMoment message={text.activity.emptyList} situation="empty" keepMessage />
           <div className="gw-actions">
             <Link href="/log" className="gw-button gw-button--primary">
               {text.activity.actions.logFirst}
