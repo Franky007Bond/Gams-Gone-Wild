@@ -83,11 +83,17 @@ function ActivityFields({
   if (state.status === "saved") {
     return (
       <div className="gw-stack">
-        <AstroMoment message={text.activity.savedCelebration} />
+        <AstroMoment
+          message={text.activity.savedCelebration}
+          situation="logging"
+          kind="celebration"
+        />
         {state.goalReactions.map((reaction) => (
           <AstroMoment
             key={`${reaction.goalId}-${reaction.milestone}`}
             message={`${text.goals.metrics[reaction.metric]}: ${text.goals.reactions[reaction.milestone]}`}
+            situation="goal"
+            kind="celebration"
           />
         ))}
         {state.newBadges.length > 0 ? (

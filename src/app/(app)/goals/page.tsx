@@ -15,7 +15,7 @@ export default async function GoalsPage() {
       <h1>{text.goals.title}</h1>
       <p>{text.goals.explain}</p>
       {view.goals.length === 0 ? (
-        <AstroMoment message={text.goals.emptyManage} />
+        <AstroMoment message={text.goals.emptyManage} situation="empty" keepMessage />
       ) : (
         <>
           <GoalManageList

@@ -134,7 +134,7 @@ export function MotivationExperience({ actions }: { actions: MotivationActions }
   if (phase.name === "empty") {
     return (
       <div className="gw-stack">
-        <AstroMoment message={t.empty} />
+        <AstroMoment message={t.empty} situation="empty" keepMessage />
         <div className="gw-actions">
           <Link href="/log" className="gw-button gw-button--primary">
             {t.logQuick}
@@ -160,7 +160,7 @@ export function MotivationExperience({ actions }: { actions: MotivationActions }
   const { item, astroLine } = phase;
   return (
     <div className="gw-stack">
-      <AstroMoment message={astroLine ?? t.astroIntro} />
+      <AstroMoment message={astroLine ?? t.astroIntro} situation="motivation" />
       <article className="gw-card gw-stack" aria-label={t.itemLabel} data-kind={item.kind}>
         <ul className="gw-tags">
           <li className="gw-tag">{t.kinds[item.kind]}</li>

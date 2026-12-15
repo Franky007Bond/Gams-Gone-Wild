@@ -146,7 +146,14 @@ export function ImportFlow({
         <GarminHelp />
       </section>
 
-      {step.failure ? <AstroMoment message={text.import.failures[step.failure]} /> : null}
+      {step.failure ? (
+        <AstroMoment
+          message={text.import.failures[step.failure]}
+          situation="error"
+          kind="error"
+          keepMessage
+        />
+      ) : null}
 
       <h2>{text.import.manualTitle}</h2>
       <ActivityForm

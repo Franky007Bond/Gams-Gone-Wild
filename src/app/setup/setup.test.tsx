@@ -22,6 +22,7 @@ vi.mock("@/server/profile/commands", () => ({
   submitSettings: vi.fn(),
   readOwnProfileSettings: vi.fn(),
 }));
+vi.mock("@/server/astro/commands", () => ({ readAstroContext: async () => null }));
 vi.mock("@/server/goals/commands", () => ({
   submitGoal: vi.fn(),
   submitGoalPause: vi.fn(),

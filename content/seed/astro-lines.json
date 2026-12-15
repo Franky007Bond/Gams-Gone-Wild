@@ -1,0 +1,685 @@
+{
+  "version": 1,
+  "table": "astro_lines",
+  "rows": [
+    {
+      "seed_key": "welcome-01",
+      "situation": "welcome",
+      "body": "Welcome to the trail! Astro is so happy you're here.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "welcome-02",
+      "situation": "welcome",
+      "body": "New hiker, new adventure. Astro packed enough enthusiasm for everyone.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "welcome-03",
+      "situation": "welcome",
+      "body": "You made it to base camp. High five!",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "welcome-04",
+      "situation": "welcome",
+      "body": "The Dolomites are out there, and this crew is heading for them together.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "welcome-05",
+      "situation": "welcome",
+      "body": "Hello, hiker! Astro will be right here whenever you want a cheer.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "welcome-06",
+      "situation": "welcome",
+      "body": "Pull up a rock and make yourself at home. Astro brought snacks.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "home-01",
+      "situation": "home",
+      "body": "Good to see you again! Astro kept your spot warm.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "home-02",
+      "situation": "home",
+      "body": "Every session is one more step toward the mountains. Astro is in no rush, and neither are you.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "home-03",
+      "situation": "home",
+      "body": "Whatever today looks like, Astro is glad you're here.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "home-04",
+      "situation": "home",
+      "body": "Astro is wondering what today's adventure will be. A walk? A few stairs? Something sneaky?",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "home-05",
+      "situation": "home",
+      "body": "The crew is warming up. Astro can feel the group energy from here.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "home-06",
+      "situation": "home",
+      "body": "A short stroll counts. So does a long one. Astro is happy either way.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "logging-01",
+      "situation": "logging",
+      "body": "Logged! Astro is doing a tiny victory dance.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "logging-02",
+      "situation": "logging",
+      "body": "Another one for the trail book. High five!",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "logging-03",
+      "situation": "logging",
+      "body": "That session is in the books, and Astro could not be prouder.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "logging-04",
+      "situation": "logging",
+      "body": "Look at you, showing up! Astro is flexing on your behalf.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "logging-05",
+      "situation": "logging",
+      "body": "One more step toward the Dolomites. Nicely done.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "logging-06",
+      "situation": "logging",
+      "body": "Boots on, session done. Astro is cheering from the sidelines.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "logging-07",
+      "situation": "logging",
+      "body": "Great work out there. Astro says you've earned a snack.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "logging-08",
+      "situation": "logging",
+      "body": "Every logged session is a little flag on the map. Here's another.",
+      "pose": "summit",
+      "active": true
+    },
+    {
+      "seed_key": "logging-09",
+      "situation": "logging",
+      "body": "Saved! Astro would give you two high fives if there were enough arms.",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "logging-10",
+      "situation": "logging",
+      "body": "Any movement counts, and this one counted. Thank you for sharing it.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "logging-11",
+      "situation": "logging",
+      "body": "That's the spirit! The mountains are getting nervous.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "logging-12",
+      "situation": "logging",
+      "body": "Session saved. Astro is waving happily.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "badge-01",
+      "situation": "badge",
+      "body": "A new badge! Astro is jumping for joy.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "badge-02",
+      "situation": "badge",
+      "body": "Badge earned. Astro is planting a flag in your honor.",
+      "pose": "summit",
+      "active": true
+    },
+    {
+      "seed_key": "badge-03",
+      "situation": "badge",
+      "body": "Shiny! Astro would like to personally high five that badge.",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "badge-04",
+      "situation": "badge",
+      "body": "You earned that one. Astro is very impressed.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "badge-05",
+      "situation": "badge",
+      "body": "Look what you collected! Astro is beaming.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "badge-06",
+      "situation": "badge",
+      "body": "Ta-da! Another badge for the shelf.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "badge-07",
+      "situation": "badge",
+      "body": "Badges and snacks: the two best things about hiking. Astro approves.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "badge-08",
+      "situation": "badge",
+      "body": "Look at that! Astro would frame it if they had a wall.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "badge-09",
+      "situation": "badge",
+      "body": "The group is cheering for you, and so is Astro.",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "badge-10",
+      "situation": "badge",
+      "body": "Every badge tells a story, and yours is a good one.",
+      "pose": "summit",
+      "active": true
+    },
+    {
+      "seed_key": "badge-11",
+      "situation": "badge",
+      "body": "Hooray! Astro knew you could do it.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "goal-01",
+      "situation": "goal",
+      "body": "Halfway there! Astro is doing a happy hop.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "goal-02",
+      "situation": "goal",
+      "body": "Goal reached! Astro is dancing on the spot.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "goal-03",
+      "situation": "goal",
+      "body": "You went past your goal. Astro is flexing in awe.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "goal-04",
+      "situation": "goal",
+      "body": "That goal is looking good. High five!",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "goal-05",
+      "situation": "goal",
+      "body": "Steady steps add up. Astro loves how this is going.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "goal-06",
+      "situation": "goal",
+      "body": "Astro likes a goal that fits your week. Adjust it any time, no questions asked.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "goal-07",
+      "situation": "goal",
+      "body": "Planting a flag on this goal. Nicely done!",
+      "pose": "summit",
+      "active": true
+    },
+    {
+      "seed_key": "goal-08",
+      "situation": "goal",
+      "body": "Goal progress deserves a snack break. Astro is handing one over.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "goal-09",
+      "situation": "goal",
+      "body": "Every session nudged this goal forward. Astro noticed.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "goal-10",
+      "situation": "goal",
+      "body": "Whoop whoop! Astro is cheering at full volume.",
+      "pose": "celebrate",
+      "active": true
+    },
+    {
+      "seed_key": "goal-11",
+      "situation": "goal",
+      "body": "A goal is just a trail with a name. Astro is walking it with you.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-01",
+      "situation": "analysis",
+      "body": "Astro studied your numbers with great interest and a tiny magnifying glass.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-02",
+      "situation": "analysis",
+      "body": "Here's your week in numbers. Astro loves a good chart.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-03",
+      "situation": "analysis",
+      "body": "Numbers are just footprints. Yours are looking good.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-04",
+      "situation": "analysis",
+      "body": "Astro is peeking over your shoulder at the charts. Nice trail!",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-05",
+      "situation": "analysis",
+      "body": "Every bar on that chart is a day you showed up.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "analysis-06",
+      "situation": "analysis",
+      "body": "Look at those numbers go. Astro is a fan.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "trend-01",
+      "situation": "trend",
+      "body": "Astro sees a pattern forming. Patterns are just habits in disguise.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "trend-02",
+      "situation": "trend",
+      "body": "Every week looks a bit different, and that is completely normal.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "trend-03",
+      "situation": "trend",
+      "body": "Astro noticed a trend. Mostly Astro noticed you, showing up.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "trend-04",
+      "situation": "trend",
+      "body": "Lighter weeks are part of the trail too. Rest is training in a cozy disguise.",
+      "pose": "sleep",
+      "active": true
+    },
+    {
+      "seed_key": "trend-05",
+      "situation": "trend",
+      "body": "Up, down, or steady, Astro is on your side.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "trend-06",
+      "situation": "trend",
+      "body": "Strong weeks and easy weeks both build the same mountain legs.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "rest-01",
+      "situation": "rest",
+      "body": "Rest day? Astro is napping in solidarity.",
+      "pose": "sleep",
+      "active": true
+    },
+    {
+      "seed_key": "rest-02",
+      "situation": "rest",
+      "body": "Resting is part of the plan. Astro is snacking and supporting.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "rest-03",
+      "situation": "rest",
+      "body": "Legs up, feet cozy. The mountains will wait.",
+      "pose": "sleep",
+      "active": true
+    },
+    {
+      "seed_key": "rest-04",
+      "situation": "rest",
+      "body": "Taking a break is a great training move. Astro approves.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "rest-05",
+      "situation": "rest",
+      "body": "Astro says recovery is where the magic happens. Take your time.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "rest-06",
+      "situation": "rest",
+      "body": "A cozy day is a good day. Astro is right there with you.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "empty-01",
+      "situation": "empty",
+      "body": "Nothing here yet. Astro is excited to see what shows up!",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "empty-02",
+      "situation": "empty",
+      "body": "It's a blank trail so far. That means every step ahead is a first.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "empty-03",
+      "situation": "empty",
+      "body": "Astro is looking for something to show you, and the first one starts with you.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "empty-04",
+      "situation": "empty",
+      "body": "Empty for now, but not for long. Astro believes in you.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "empty-05",
+      "situation": "empty",
+      "body": "A fresh start! Astro loves a fresh start.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "empty-06",
+      "situation": "empty",
+      "body": "Not much to see yet. Astro will keep the snacks warm until there is.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-01",
+      "situation": "motivation",
+      "body": "Astro found something just for you.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-02",
+      "situation": "motivation",
+      "body": "Here's a little push from Astro.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-03",
+      "situation": "motivation",
+      "body": "Astro believes in you, and Astro does not believe in nonsense.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-04",
+      "situation": "motivation",
+      "body": "One small step beats zero steps. Astro's favorite math.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-05",
+      "situation": "motivation",
+      "body": "Ready when you are. Astro will walk with you, slowly or fast.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "motivation-06",
+      "situation": "motivation",
+      "body": "You asked for motivation, so Astro brought the good stuff.",
+      "pose": "highfive",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-01",
+      "situation": "countdown",
+      "body": "The Dolomites are getting closer, one session at a time.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-02",
+      "situation": "countdown",
+      "body": "Every training day is a step toward the trek. Astro can almost smell the mountain air.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-03",
+      "situation": "countdown",
+      "body": "The summit is waiting, and so is Astro.",
+      "pose": "summit",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-04",
+      "situation": "countdown",
+      "body": "Countdown running! Astro is already packing.",
+      "pose": "cheer",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-05",
+      "situation": "countdown",
+      "body": "Astro is checking the map, and the map says you're doing fine.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "countdown-06",
+      "situation": "countdown",
+      "body": "Mountain legs under construction. Astro is delighted.",
+      "pose": "flex",
+      "active": true
+    },
+    {
+      "seed_key": "loading-01",
+      "situation": "loading",
+      "body": "Astro is on the way with your trail data.",
+      "pose": "hike",
+      "active": true
+    },
+    {
+      "seed_key": "loading-02",
+      "situation": "loading",
+      "body": "Hold on, Astro is checking the map.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "loading-03",
+      "situation": "loading",
+      "body": "One moment! Astro is finishing a snack and fetching your stuff.",
+      "pose": "snack",
+      "active": true
+    },
+    {
+      "seed_key": "loading-04",
+      "situation": "loading",
+      "body": "Just a second. Astro is lacing up their boots.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "loading-05",
+      "situation": "loading",
+      "body": "Almost there. Astro can see it from here.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "error-01",
+      "situation": "error",
+      "body": "Oops, Astro tripped over a root. Please try again in a moment.",
+      "pose": "oops",
+      "active": true
+    },
+    {
+      "seed_key": "error-02",
+      "situation": "error",
+      "body": "Something didn't work, and that's not your fault. Astro is looking into it.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "error-03",
+      "situation": "error",
+      "body": "That one didn't go through. Give it another go?",
+      "pose": "oops",
+      "active": true
+    },
+    {
+      "seed_key": "error-04",
+      "situation": "error",
+      "body": "Astro hit a bump in the trail. Take your time and try again.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "error-05",
+      "situation": "error",
+      "body": "That didn't quite work. Check the highlighted bit and give it another try.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "not-found-01",
+      "situation": "not_found",
+      "body": "Astro looked everywhere, and this page is not on the map.",
+      "pose": "think",
+      "active": true
+    },
+    {
+      "seed_key": "not-found-02",
+      "situation": "not_found",
+      "body": "Wrong turn! Let's head back to a path Astro knows.",
+      "pose": "point",
+      "active": true
+    },
+    {
+      "seed_key": "not-found-03",
+      "situation": "not_found",
+      "body": "This trail seems to have wandered off. Astro is as surprised as you are.",
+      "pose": "oops",
+      "active": true
+    },
+    {
+      "seed_key": "not-found-04",
+      "situation": "not_found",
+      "body": "Nothing here, but the home screen has plenty of good stuff.",
+      "pose": "wave",
+      "active": true
+    },
+    {
+      "seed_key": "not-found-05",
+      "situation": "not_found",
+      "body": "Even Astro takes a wrong turn now and then. Back to the main trail!",
+      "pose": "hike",
+      "active": true
+    }
+  ]
+}

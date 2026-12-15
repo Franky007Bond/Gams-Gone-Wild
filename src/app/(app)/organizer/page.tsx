@@ -24,6 +24,7 @@ export default async function OrganizerPage() {
   const tools: ReadonlyArray<{ href: string; label: string }> = [
     { href: "/organizer/suggestions", label: t.tools.queue },
     { href: "/organizer/resources", label: t.tools.resources },
+    { href: "/organizer/astro", label: t.tools.astro },
     { href: "/organizer/challenge", label: t.tools.challenge },
     { href: "/organizer/members", label: t.tools.members },
     { href: "/organizer/trek", label: t.tools.trek },

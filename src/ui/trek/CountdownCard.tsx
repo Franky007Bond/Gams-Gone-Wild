@@ -19,7 +19,7 @@ export function CountdownCard({ view }: { view: TrekCountdownView }) {
       <p>
         <strong>{remaining(view)}</strong>
       </p>
-      <AstroMoment message={text.countdown.pep} />
+      <AstroMoment message={text.countdown.pep} situation="countdown" />
     </section>
   );
 }

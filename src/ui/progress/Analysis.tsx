@@ -72,7 +72,7 @@ export function Analysis({ view }: { view: AnalysisView }) {
   return (
     <div className="gw-stack">
       {emptyMessage ? (
-        <AstroMoment message={emptyMessage} />
+        <AstroMoment message={emptyMessage} situation="empty" keepMessage />
       ) : (
         <>
           <dl className="gw-metrics">

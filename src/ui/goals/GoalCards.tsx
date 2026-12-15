@@ -38,7 +38,7 @@ export function GoalCards({ view }: { view: GoalsView }) {
     <section className="gw-stack" aria-labelledby="goals-home-title">
       <h2 id="goals-home-title">{text.goals.homeTitle}</h2>
       {view.goals.length === 0 ? (
-        <AstroMoment message={text.goals.emptyHome} />
+        <AstroMoment message={text.goals.emptyHome} situation="empty" keepMessage />
       ) : (
         <ul className="gw-goals">
           {view.goals.map((goal) => (
