@@ -1,11 +1,12 @@
 // Application rules for the weekly recap and its unsubscribe link (REQ-021; FR-9.2-FR-9.4;
 // SC-006, SC-014). Depends only on the ports below, never on Supabase, Resend, or Next.js (DR-2,
-// DR-5). The protected trigger, the Sunday schedule, the persisted sent record, and failure
-// reporting belong to REQ-022: this module sends one email per opted-in member per call and
-// never retries.
+// DR-5). The protected trigger and the Sunday schedule are REQ-022's route handlers; this module
+// sends each opted-in member at most one email per ISO week (persisted sent record plus provider
+// idempotency key, SC-014) and never retries.
 import { utcDate } from "@/domain/activity";
 import { toOwnActivityView } from "@/domain/mappers";
-import { buildRecapWeek, type RecapWeek } from "@/domain/recap";
+import { weekStart } from "@/domain/training";
+import { buildRecapWeek, isoWeekOf, recapIdempotencyKey, type IsoWeek } from "@/domain/recap";
 import type { ActivityRow } from "@/domain/records";
 import type { EmailAdapter } from "@/server/adapters";
 import { renderRecapEmail } from "./render";
@@ -24,6 +25,10 @@ export interface RecapStore {
   /** Active Astro lines for the recap moment (FR-12.1). */
   listAstroLines(): Promise<string[]>;
   setWeeklyEmail(userId: string, enabled: boolean): Promise<void>;
+  /** Ids of members whose recap for this ISO week was already accepted (SC-014). */
+  listSentMemberIds(week: IsoWeek): Promise<Set<string>>;
+  /** Writes the sent record once the provider accepted the message. Repeating it is harmless. */
+  recordSent(userId: string, week: IsoWeek): Promise<void>;
 }
 
 export interface RecapDeps {
@@ -34,8 +39,6 @@ export interface RecapDeps {
   /** Public origin of the app, no trailing slash. */
   siteUrl: string;
   unsubscribeSecret: string | undefined;
-  /** REQ-022 supplies the provider idempotency key per member and week. */
-  idempotencyKey?: (userId: string, week: RecapWeek) => string | undefined;
   /** Gap between two sends, to stay under the provider's request rate. */
   pause: (ms: number) => Promise<void>;
 }
@@ -44,6 +47,8 @@ export interface RecapDeps {
 export interface RecapRun {
   considered: number;
   sent: number;
+  /** Already sent earlier in the same ISO week: not sent again. */
+  skipped: number;
   failed: number;
 }
 
@@ -67,17 +72,27 @@ async function pickAstroLine(deps: RecapDeps): Promise<string | null> {
 
 /**
  * FR-9.3: sends each opted-in member their own week in numbers, one Astro line, a nudge, and an
- * unsubscribe link. One member's failure does not stop the others and is only counted. Throws
- * only when the member list cannot be read, so the caller can report the whole run as failed.
+ * unsubscribe link. A member whose recap for this ISO week is already recorded is skipped (AC-02).
+ * One member's failure does not stop the others and is only counted. Throws only when the member
+ * list or the sent record cannot be read, so the caller can report the whole run as failed: with
+ * no record to check, sending could mean a second email.
  */
 export async function sendWeeklyRecaps(deps: RecapDeps): Promise<RecapRun> {
   const members = await deps.store.listOptedInMembers();
   const today = utcDate(deps.now());
+  const iso = isoWeekOf(weekStart(today));
+  const alreadySent = await deps.store.listSentMemberIds(iso);
   const astroLine = await pickAstroLine(deps);
-  const run: RecapRun = { considered: members.length, sent: 0, failed: 0 };
+  const run: RecapRun = { considered: members.length, sent: 0, skipped: 0, failed: 0 };
 
-  for (const [index, member] of members.entries()) {
-    if (index > 0) await deps.pause(SEND_GAP_MS);
+  let attempted = 0;
+  for (const member of members) {
+    if (alreadySent.has(member.id)) {
+      run.skipped += 1;
+      continue;
+    }
+    if (attempted > 0) await deps.pause(SEND_GAP_MS);
+    attempted += 1;
     try {
       const rows = await deps.store.listOwnActivities(member.id);
       const week = buildRecapWeek(rows.map(toOwnActivityView), today);
@@ -87,10 +102,16 @@ export async function sendWeeklyRecaps(deps: RecapDeps): Promise<RecapRun> {
         to: member.email,
         ...message,
         unsubscribeUrl: url,
-        idempotencyKey: deps.idempotencyKey?.(member.id, week),
+        idempotencyKey: recapIdempotencyKey(member.id, iso),
       });
-      if (accepted) run.sent += 1;
-      else run.failed += 1;
+      if (!accepted) {
+        run.failed += 1;
+        continue;
+      }
+      run.sent += 1;
+      // The email is out. If the record cannot be written, the provider key still stops a second
+      // send for 24 hours; the member is not counted as failed, because they got their recap.
+      await deps.store.recordSent(member.id, iso).catch(() => {});
     } catch {
       run.failed += 1;
     }

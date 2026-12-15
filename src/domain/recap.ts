@@ -38,3 +38,32 @@ function nudgeFor(totals: Totals, label: LoadLabel | null): NudgeKey {
   if (totals.sessions === 0) return "quiet_week";
   return label ?? "first_week";
 }
+
+/** The ISO 8601 year and week number a recap belongs to (SC-014: one email per member per week). */
+export interface IsoWeek {
+  year: number;
+  week: number;
+}
+
+/**
+ * The ISO week of a Monday-to-Sunday recap week. ISO weeks belong to the year that holds their
+ * Thursday, so the last days of December can be week 1 of the next year and the first days of
+ * January can be week 52 or 53 of the last. `weekStart` is the Monday, YYYY-MM-DD.
+ */
+export function isoWeekOf(weekStartDate: string): IsoWeek {
+  const thursday = addDays(weekStartDate, 3);
+  const year = Number(thursday.slice(0, 4));
+  const dayOfYear = Math.round(
+    (Date.parse(`${thursday}T00:00:00Z`) - Date.parse(`${year}-01-01T00:00:00Z`)) / 86_400_000,
+  );
+  return { year, week: Math.floor(dayOfYear / 7) + 1 };
+}
+
+/**
+ * The provider idempotency key for one member's recap of one ISO week (SC-014). The same member
+ * and week always give the same key, so a repeated send is a no-op at the provider; it holds the
+ * member's id and the week and nothing else.
+ */
+export function recapIdempotencyKey(userId: string, iso: IsoWeek): string {
+  return `weekly-recap/${iso.year}-W${String(iso.week).padStart(2, "0")}/${userId}`;
+}

@@ -133,6 +133,27 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for every ACTIVE SC Verification line (REQ-022: SC-014 constant-time
+        // trigger check, read-only keep-alive, refusals without side effects).
+        "src/server/jobs/auth.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
+        "src/server/jobs/keep-alive.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/jobs/commands.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
+        "src/server/adapters/supabase-keepalive.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },
