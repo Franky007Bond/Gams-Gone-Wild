@@ -3,6 +3,7 @@
 // imported marker are never part of the input; the server supplies them.
 import { isActivityType, type ActivityType } from "./activity-types";
 import type { GoalReaction } from "./goals";
+import { isUuid } from "./ids";
 import type { OwnActivityView } from "./views";
 
 // Bounds the specification states: duration is a positive whole number of minutes, distance and
@@ -231,9 +232,7 @@ export function parseActivityInput(input: unknown, today: string): ParsedActivit
   };
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Activity ids are UUIDs; anything else cannot name an activity. */
 export function isActivityId(value: unknown): value is string {
-  return typeof value === "string" && UUID.test(value);
+  return isUuid(value);
 }
