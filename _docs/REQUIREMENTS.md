@@ -17,7 +17,7 @@ This file owns externally observable product behavior and non-functional product
 - **FR-1.5** The system MUST allow an Organizer to regenerate the invite code.
 - **FR-1.6** The system MUST keep already registered members unaffected when an Organizer regenerates the invite code.
 - **FR-1.7** The system MUST require a first-time member to provide a display name and an avatar.
-- **FR-1.8** The system MUST allow a member to choose an emoji or an Astro pose as the avatar. Until approved Astro artwork exists (DQ-1, **DEFERRED**), the avatar picker MUST offer emoji only.
+- **FR-1.8** The system MUST allow a member to choose an emoji or an Astro pose as the avatar. Until the Astro artwork is delivered (DQ-1, use **RESOLVED**), the avatar picker MUST offer emoji only.
 - **FR-1.9** The system MUST show a plain-language privacy note during first-time profile setup and require the member to acknowledge it. The note MUST cover: data collected (activities, effort, notes, display name, email); purpose (trek training); EU storage locations; who sees what, including only-totals and Organizer aggregate counts; anonymous cookieless event counting; YouTube loading only after tap; retention until account deletion or removal; self-service export and deletion, with account deletion as consent withdrawal; and a contact. Exact wording is **DEFERRED** under `OD-010` and blocks launch only; until approved, setup shows a clearly marked placeholder.
 - **FR-1.10** The system MUST allow a member to skip each optional first step for setting a weekly goal, installing the app to the home screen, and opting in to the weekly email.
 - **FR-1.11** The system MUST allow a member whose session has expired to request a new email sign-in link.

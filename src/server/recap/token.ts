@@ -26,8 +26,9 @@ export function signUnsubscribeToken(userId: string, secret: string | undefined)
 /** The member id the token was made for, or null for anything else. Never throws on bad input. */
 export function verifyUnsubscribeToken(token: unknown, secret: string | undefined): string | null {
   if (typeof token !== "string" || token.length > 200) return null;
-  const [userId, signature, ...rest] = token.split(".");
-  if (rest.length > 0 || userId === undefined || signature === undefined) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [userId, signature] = parts as [string, string];
   if (!UUID.test(userId)) return null;
   const given = Buffer.from(signature, "base64url");
   const expected = mac(checkedSecret(secret), userId);

@@ -70,6 +70,14 @@ describe("Resend email adapter (SC-004, SC-014)", () => {
     expect(ResendCtor).toHaveBeenCalledWith("re_key");
   });
 
+  it("reads process.env when no environment is passed", () => {
+    vi.stubEnv("RESEND_API_KEY", "re_env");
+    vi.stubEnv("RESEND_FROM", "a@b.example");
+    expect(createResendEmailAdapter().kind).toBe("email");
+    expect(ResendCtor).toHaveBeenCalledWith("re_env");
+    vi.unstubAllEnvs();
+  });
+
   it("fails closed without configuration", () => {
     expect(() => createResendEmailAdapter({})).toThrow(/must be set/);
     expect(() => createResendEmailAdapter({ RESEND_API_KEY: "k" })).toThrow(/must be set/);

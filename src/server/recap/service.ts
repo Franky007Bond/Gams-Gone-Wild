@@ -59,7 +59,7 @@ async function pickAstroLine(deps: RecapDeps): Promise<string | null> {
     const lines = await deps.store.listAstroLines();
     if (lines.length === 0) return null;
     const index = Math.min(lines.length - 1, Math.floor(deps.random() * lines.length));
-    return lines[index] ?? null;
+    return lines[index] as string;
   } catch {
     return null;
   }
