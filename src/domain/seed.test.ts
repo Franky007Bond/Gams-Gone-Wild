@@ -54,3 +54,56 @@ describe("seed-file contract (REQ-006 AC-02)", () => {
     expect(seedDefaults("badge_catalogue", now)).toEqual({});
   });
 });
+
+describe("seed values are checked like the same content elsewhere (REQ-025 AC-04, SC-009, SC-016)", () => {
+  const one = (table: string, row: Record<string, unknown>) =>
+    parseSeedFile({ version: 1, table, rows: [{ seed_key: "k", ...row }] }).rows[0];
+
+  it("AC-04 a resource address is stored in its checked form, and an unsafe one is refused", () => {
+    expect(one("resources", { url: "https://www.example.org/a#top" })?.url).toBe(
+      "https://www.example.org/a",
+    );
+    expect(() => one("resources", { url: "javascript:alert(1)" })).toThrow(/"url"/);
+  });
+
+  it("AC-04 a seeded video is a YouTube link stored in canonical form, and only a video has one", () => {
+    expect(
+      one("motivation_items", {
+        kind: "video",
+        body: "x",
+        video_url: "https://youtu.be/dQw4w9WgXcQ",
+      })?.video_url,
+    ).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(() => one("motivation_items", { kind: "video", body: "x" })).toThrow(/video_url/);
+    expect(() =>
+      one("motivation_items", {
+        kind: "quote",
+        body: "x",
+        video_url: "https://youtu.be/dQw4w9WgXcQ",
+      }),
+    ).toThrow(/video_url/);
+    expect(() => one("motivation_items", { mood_tags: ["tired", "bogus"] })).toThrow(/mood_tags/);
+  });
+
+  it("AC-04 a badge threshold must be in range for its criterion", () => {
+    const badge = (row: Record<string, unknown>) =>
+      parseSeedFile({ version: 1, table: "badge_catalogue", rows: [{ key: "b", ...row }] });
+    expect(() =>
+      badge({ family: "consistency", criterion: "sessions_total", threshold: 5 }),
+    ).not.toThrow();
+    expect(() => badge({ criterion: "sessions_total", threshold: 1e9 })).toThrow(/threshold/);
+    expect(() => badge({ criterion: "sessions_total", threshold: 1.5 })).toThrow(/threshold/);
+    expect(() => badge({ criterion: "sessions_total" })).toThrow(/threshold/);
+    expect(() => badge({ family: "group", criterion: "sessions_total", threshold: 1 })).toThrow(
+      /family/,
+    );
+    expect(() => badge({ criterion: "nope", threshold: 1 })).toThrow(/criterion/);
+  });
+
+  it("AC-04 astro lines need a known situation and pose and a bounded plain body", () => {
+    expect(() => one("astro_lines", { situation: "nowhere" })).toThrow(/situation/);
+    expect(() => one("astro_lines", { pose: "backflip" })).toThrow(/pose/);
+    expect(() => one("astro_lines", { body: "x".repeat(201) })).toThrow(/body/);
+    expect(() => one("astro_lines", { body: "a\u0000b" })).toThrow(/body/);
+  });
+});

@@ -2,7 +2,7 @@
 // functions: no React, Next.js, or vendor imports (DR-2). Nothing in here fetches or follows a
 // link. A resource address is only ever checked as text and then shown as a plain link the member
 // chooses to open, so there is no server-side fetch target and no redirect to attack (SC-009).
-import { isUuid } from "./ids";
+import { isUuid } from "./ids.ts";
 
 /** FR-8.1. The keys are what the database stores in resources.category, in display order. */
 export const RESOURCE_CATEGORIES = [

@@ -3,77 +3,37 @@
 // kind from the fixed set below plus a threshold, and `toBadgeDefinition` only accepts rows whose
 // values are valid and in range (AC-05). The launch values themselves live in the seed files
 // (REQ-017); nothing here hard-codes a badge name or threshold.
-import { ACTIVITY_TYPES } from "./activity-types";
+import {
+  BADGE_FAMILIES,
+  CRITERION_KINDS,
+  REST_MIN_DAYS,
+  isBadgeFamily,
+  isCriterionKind,
+  isFamilyForKind,
+  readThreshold,
+  type BadgeFamily,
+  type CriterionKind,
+} from "./badge-kinds";
 import type { BadgeCatalogueRow } from "./records";
 import { addDays, summarizeLoad, weekLoad, weekStart, type TrainingSession } from "./training";
 
-export const BADGE_FAMILIES = [
-  "consistency",
-  "climbing",
-  "distance_time",
-  "variety",
-  "one_off",
-  "group",
-] as const;
-export type BadgeFamily = (typeof BADGE_FAMILIES)[number];
-
 /** FR-5.7: a streak week needs at least this many sessions (Habit Hiker, Summit Habit, ...). */
 export const STREAK_MIN_SESSIONS = 2;
-/** FR-5.13 Smart Rester: the week also needs at least this many days without a session. */
-export const REST_MIN_DAYS = 2;
 /**
  * FR-5.13 Comeback Kid: a lighter week has at most this share of the very-high week's load. The
  * "very high" side is the strong trend hint of FR-4.9 (more than 50% above the four-week average).
  */
 export const COMEBACK_MAX_SHARE_PERCENT = 50;
 
-interface KindSpec {
-  scope: "member" | "group";
-  /** Null: the criterion needs no threshold and ignores any stored value. */
-  threshold: { max: number; integer: boolean } | null;
-}
-
-const count = (max: number): KindSpec["threshold"] => ({ max, integer: true });
-const amount = (max: number): KindSpec["threshold"] => ({ max, integer: false });
-
-/** The closed set of criteria a catalogue row may name. Anything else is ignored. */
-const KINDS = {
-  // Consistency (FR-5.7)
-  sessions_total: { scope: "member", threshold: count(100_000) },
-  sessions_in_week: { scope: "member", threshold: count(50) },
-  weekly_streak: { scope: "member", threshold: count(520) },
-  welcome_back: { scope: "member", threshold: count(3650) },
-  // Climbing, distance, time (FR-5.8, FR-5.9)
-  ascent_total: { scope: "member", threshold: amount(1_000_000) },
-  distance_total: { scope: "member", threshold: amount(1_000_000) },
-  hours_total: { scope: "member", threshold: amount(100_000) },
-  // Variety (FR-5.10)
-  activity_types: { scope: "member", threshold: count(ACTIVITY_TYPES.length) },
-  // One-offs (FR-5.11)
-  first_import: { scope: "member", threshold: null },
-  weekend_week: { scope: "member", threshold: null },
-  smart_rest: { scope: "member", threshold: count(7 - REST_MIN_DAYS) },
-  cheers_given: { scope: "member", threshold: count(100_000) },
-  favorites_saved: { scope: "member", threshold: count(100_000) },
-  suggestion_approved: { scope: "member", threshold: count(100_000) },
-  comeback: { scope: "member", threshold: null },
-  // Group (FR-5.12)
-  group_ascent_total: { scope: "group", threshold: amount(10_000_000) },
-  group_hours_total: { scope: "group", threshold: amount(1_000_000) },
-  everyone_active: { scope: "group", threshold: null },
-  challenge_completed: { scope: "group", threshold: null },
-} as const satisfies Record<string, KindSpec>;
-
-export type CriterionKind = keyof typeof KINDS;
-export const CRITERION_KINDS = Object.keys(KINDS) as CriterionKind[];
-
-export function isCriterionKind(value: unknown): value is CriterionKind {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(KINDS, value);
-}
-
-export function isBadgeFamily(value: unknown): value is BadgeFamily {
-  return typeof value === "string" && (BADGE_FAMILIES as readonly string[]).includes(value);
-}
+export {
+  BADGE_FAMILIES,
+  CRITERION_KINDS,
+  REST_MIN_DAYS,
+  isBadgeFamily,
+  isCriterionKind,
+  type BadgeFamily,
+  type CriterionKind,
+};
 
 export interface BadgeDefinition {
   key: string;
@@ -95,18 +55,11 @@ export interface BadgeDefinition {
 export function toBadgeDefinition(row: BadgeCatalogueRow): BadgeDefinition | null {
   if (!row.active) return null;
   if (!isBadgeFamily(row.family) || !isCriterionKind(row.criterion)) return null;
-  const spec: KindSpec = KINDS[row.criterion];
-  if ((spec.scope === "group") !== (row.family === "group")) return null;
+  if (!isFamilyForKind(row.criterion, row.family)) return null;
   if (typeof row.key !== "string" || row.key.trim() === "") return null;
 
-  let threshold: number | null = null;
-  if (spec.threshold) {
-    const value = typeof row.threshold === "string" ? Number(row.threshold) : row.threshold;
-    if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
-    if (value > spec.threshold.max) return null;
-    if (spec.threshold.integer && !Number.isInteger(value)) return null;
-    threshold = value;
-  }
+  const threshold = readThreshold(row.criterion, row.threshold);
+  if (threshold === undefined) return null;
   return {
     key: row.key,
     family: row.family,
