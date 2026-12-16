@@ -67,6 +67,7 @@ export const MATRIX: Record<string, Evidence> = {
       "tests/security-output.test.ts",
       "tests/security-boundary.test.ts",
       "tests/telemetry-controls.test.ts",
+      "tests/accessibility-boundary.test.ts",
     ],
   },
   "SC-004": {
@@ -87,13 +88,26 @@ export const MATRIX: Record<string, Evidence> = {
   "SC-007": { tests: ["tests/telemetry-controls.test.ts", "tests/monitoring-boundary.test.ts"] },
   "SC-008": { tests: ["tests/hardening-boundary.test.ts", "tests/motivation-boundary.test.ts"] },
   "SC-009": { tests: ["tests/hardening-boundary.test.ts", "tests/resources-boundary.test.ts"] },
-  "SC-010": { tests: ["tests/hardening-boundary.test.ts", "tests/resources-boundary.test.ts"] },
-  "SC-011": { tests: ["tests/security-boundary.test.ts", "tests/security-output.test.ts"] },
+  "SC-010": {
+    tests: [
+      "tests/hardening-boundary.test.ts",
+      "tests/resources-boundary.test.ts",
+      "tests/accessibility-boundary.test.ts",
+    ],
+  },
+  "SC-011": {
+    tests: [
+      "tests/security-boundary.test.ts",
+      "tests/security-output.test.ts",
+      "tests/accessibility-boundary.test.ts",
+    ],
+  },
   "SC-012": {
     tests: [
       "tests/security-boundary.test.ts",
       "tests/motivation-boundary.test.ts",
       "tests/resources-boundary.test.ts",
+      "tests/accessibility-boundary.test.ts",
     ],
   },
   "SC-013": {

@@ -30,6 +30,8 @@
   --gw-button-secondary-border: var(--gw-accent-pink);
   --gw-button-tertiary-fg: var(--gw-accent-orange);
   --gw-button-tertiary-border: var(--gw-accent-orange);
+  /* Fill of essential graphics (progress bars, chart bars): at least 3:1 on the mode's surfaces. */
+  --gw-graphic: var(--gw-primary);
 
   /* Typography */
   --gw-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -76,6 +78,8 @@
     --gw-button-secondary-border: var(--gw-outline);
     --gw-button-tertiary-fg: var(--gw-on-surface);
     --gw-button-tertiary-border: var(--gw-outline);
+    /* The deep alpine fill is too close to the dark surfaces, so graphics use the dark text color. */
+    --gw-graphic: var(--gw-on-surface);
   }
 }
 
@@ -139,6 +143,34 @@ p {
 a {
   color: var(--gw-on-surface);
   text-underline-offset: 3px;
+}
+
+::placeholder {
+  color: var(--gw-on-surface-muted);
+  opacity: 1;
+}
+
+/* Progress bars (NFR-3.1): an outlined track and a token-colored fill, so the bar keeps 3:1 in both
+   modes instead of taking the browser's default blue. Value and label are always printed as text. */
+progress {
+  appearance: none;
+  border: 2px solid var(--gw-outline);
+  border-radius: var(--gw-radius-full);
+  background: var(--gw-surface);
+  color: var(--gw-graphic);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--gw-surface);
+}
+
+progress::-webkit-progress-value {
+  background: var(--gw-graphic);
+}
+
+progress::-moz-progress-bar {
+  background: var(--gw-graphic);
 }
 
 :focus-visible {
@@ -476,6 +508,8 @@ a {
   max-width: var(--gw-content-max);
   margin: 0 auto;
   padding: var(--gw-space-lg) var(--gw-space-md);
+  /* Long names and addresses wrap instead of pushing the page sideways on a phone. */
+  overflow-wrap: break-word;
   /* Keep content clear of the fixed bottom bar and the device home indicator. */
   padding-bottom: calc(
     var(--gw-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--gw-space-xl)
