@@ -2,8 +2,8 @@
 // React, Next.js, or vendor imports (DR-2). The runtime source is the `astro_lines` table (AQ-5);
 // this file owns what a situation is, which line is chosen, what Quiet Astro changes, and what an
 // Organizer may save. Lines are plain text only: nothing here builds markup (SC-010).
-import { isUuid } from "./ids";
-import { type AstroPose, isAstroPose } from "./astro";
+import { isUuid } from "./ids.ts";
+import { type AstroPose, isAstroPose } from "./astro.ts";
 
 /** FR-12.1: the situations Astro speaks in. The keys are what `astro_lines.situation` stores. */
 export const ASTRO_SITUATIONS = [
