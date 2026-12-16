@@ -6,6 +6,7 @@ import {
   toMemberSettingsView,
   toOwnActivityView,
 } from "@/domain/mappers";
+import { buildMemberExport } from "@/domain/account";
 import { readMemberAdmin } from "@/server/members/service";
 import { findSensitive } from "./security/leaks";
 
@@ -184,5 +185,70 @@ describe("AC-03 views copy named fields only", () => {
     expect(Object.keys(member?.avatar ?? {}).sort()).toEqual(["kind", "value"]);
     // The invite code is the one deliberate secret: the Organizer hands it out (FR-1.5).
     expect(findSensitive(result.view.members)).toEqual([]);
+  });
+
+  it("AC-03 REQ-018 the export file holds the named fields and none of the extra private data", () => {
+    const file = buildMemberExport(
+      {
+        activities: [
+          {
+            ...EXTRA,
+            activity_date: "2026-12-10",
+            activity_type: "running",
+            duration_minutes: 30,
+            distance_km: 5,
+            elevation_gain_m: null,
+            effort: null,
+            notes: null,
+            imported: false,
+            only_totals: false,
+            created_at: "2026-12-10T08:00:00Z",
+          },
+        ],
+        goals: [{ ...EXTRA, metric: "hours", target: 4, paused: false, created_at: "2026-12-01" }],
+        favorites: [
+          {
+            ...EXTRA,
+            saved_at: "2026-12-02",
+            kind: "quote",
+            body: "Go",
+            attribution: null,
+            video_url: null,
+          },
+        ],
+      },
+      new Date("2026-12-16T10:00:00Z"),
+    );
+    expect(Object.keys(file).sort()).toEqual([
+      "activities",
+      "exportedAt",
+      "favorites",
+      "formatVersion",
+      "goals",
+    ]);
+    expect(Object.keys(file.activities[0] ?? {}).sort()).toEqual(
+      [
+        "createdAt",
+        "date",
+        "distanceKm",
+        "durationMinutes",
+        "effort",
+        "elevationGainM",
+        "imported",
+        "notes",
+        "onlyTotals",
+        "type",
+      ].sort(),
+    );
+    expect(Object.keys(file.goals[0] ?? {}).sort()).toEqual([
+      "createdAt",
+      "metric",
+      "paused",
+      "target",
+    ]);
+    expect(Object.keys(file.favorites[0] ?? {}).sort()).toEqual(
+      ["attribution", "kind", "savedAt", "text", "videoUrl"].sort(),
+    );
+    expect(findSensitive(file)).toEqual([]);
   });
 });

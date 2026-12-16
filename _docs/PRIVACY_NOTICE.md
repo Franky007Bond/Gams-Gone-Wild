@@ -71,7 +71,7 @@ Information already copied, downloaded, included in a past email, or otherwise s
 
 ## Your choices and rights
 
-Once available, Settings will let you:
+In Settings you can:
 
 - export your activities, goals, and favorites;
 - delete your account.

@@ -48,6 +48,12 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        "src/server/account/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
         "src/server/members/service.ts": {
           lines: 100,
           functions: 100,

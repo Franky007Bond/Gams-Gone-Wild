@@ -55,6 +55,7 @@ vi.mock("@/server/analytics/events", () => ({
   recordEvent: async (name: unknown) => void state.events.push(name),
   recordBrowserEvent: async (report: unknown) => void state.events.push(report),
 }));
+vi.mock("@/server/adapters/supabase-account", () => ({ createAccountStore: built }));
 vi.mock("@/server/adapters/supabase-activities", () => ({ createActivityStore: built }));
 vi.mock("@/server/adapters/supabase-analysis", () => ({ createAnalysisStore: built }));
 vi.mock("@/server/adapters/supabase-usage", () => ({ createUsageStore: built }));
@@ -90,6 +91,7 @@ vi.mock("@/server/adapters/supabase-resources", () => ({
 }));
 vi.mock("@/server/adapters/supabase-trek", () => ({ createTrekStore: built }));
 
+import * as account from "@/server/account/commands";
 import * as activities from "@/server/activities/commands";
 import * as analysis from "@/server/analysis/commands";
 import * as analytics from "@/server/analytics/commands";
@@ -141,6 +143,9 @@ const f = ({ fields, forge }: Input) => form(fields, forge);
 
 /** One direct call per operation that needs a member (`dir.name`). */
 const INVOKE: Record<string, Invoker> = {
+  "account.submitDataExport": () => account.submitDataExport(),
+  "account.submitAccountDeletion": (i) =>
+    account.submitAccountDeletion(form({ confirmed: "yes", ...i.fields })),
   "activities.submitNewActivity": (i) => activities.submitNewActivity(f(i)),
   "activities.submitImportedActivity": (i) => activities.submitImportedActivity(f(i)),
   "activities.submitActivityEdit": (i) => activities.submitActivityEdit(i.id, f(i)),
@@ -376,6 +381,35 @@ describe("AC-02 AC-05 forged identity, role, and ownership claims are ignored", 
       expect(call, `${key} reached ${method}`).toBeDefined();
       expect(call?.args[0], key).toBe(MEMBER);
       expect(call?.args, key).not.toContain(OTHER);
+    }
+  });
+
+  it("AC-05 export and account deletion address records through the session member only", async () => {
+    as("member");
+    await account.submitDataExport();
+    const reads = state.calls.filter((entry) => entry.method.startsWith("listOwn"));
+    expect(reads.map((entry) => entry.method).sort()).toEqual([
+      "listOwnActivities",
+      "listOwnFavorites",
+      "listOwnGoals",
+    ]);
+    for (const read of reads) expect(read.args).toEqual([MEMBER]);
+
+    state.calls = [];
+    await account.submitAccountDeletion(form({ confirmed: "yes", userId: OTHER, id: OTHER }));
+    const removal = state.calls.find((entry) => entry.method === "deleteMember");
+    expect(removal?.args).toEqual([MEMBER]);
+    expect(JSON.stringify(state.calls)).not.toContain(OTHER);
+  });
+
+  it("AC-02 account deletion without an explicit confirmation deletes nothing", async () => {
+    as("member");
+    for (const fields of [{}, { confirmed: "no" }, { confirmed: "true" }, { confirmed: "YES" }]) {
+      state.calls = [];
+      const data = new FormData();
+      for (const [key, value] of Object.entries(fields)) data.set(key, value);
+      expect(status(await account.submitAccountDeletion(data))).toBe("confirmation_required");
+      expect(reached()).not.toContain("deleteMember");
     }
   });
 

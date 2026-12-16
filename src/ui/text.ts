@@ -479,7 +479,7 @@ export const text = {
         {
           heading: "Your choices and rights",
           blocks: [
-            "Once available, Settings will let you:",
+            "In Settings you can:",
             ["export your activities, goals, and favorites;", "delete your account."],
             "Deleting your account withdraws your consent for future processing. Withdrawal does not affect processing that was lawful before withdrawal.",
             "You may also change your Sunday email choice in Settings or use the unsubscribe link in any recap email. Depending on applicable law, you may also have rights to access, correct, restrict, or object to processing, and to complain to the relevant supervisory authority.",
@@ -524,6 +524,29 @@ export const text = {
     saved: "Saved.",
     setupFirst: "Please finish setting up your profile first.",
     setupLink: "Finish setup",
+  },
+  // Export and account deletion (REQ-018; FR-11.1-FR-11.3). Deletion is final and withdraws the
+  // consent given in the privacy note, so the confirmation says exactly what goes and what stays.
+  account: {
+    title: "Your data",
+    exportTitle: "Export my data",
+    exportExplain:
+      "Download your activities, goals, and favorites as one file. It contains only your own data.",
+    exportAction: "Download my data",
+    exportDone: "Your file is ready. Check your downloads.",
+    exportFailed: "Astro tripped over a root and could not prepare your file. Please try again.",
+    deleteTitle: "Delete my account",
+    deleteExplain:
+      "This deletes your profile, activities, goals, favorites, and cheers for good, and signs you out. Group totals update. Earned group badges stay, and suggestions of yours that were approved stay without your name. Deleting your account withdraws your consent. This cannot be undone. If you want to keep a copy, export your data first.",
+    deleteAction: "Delete my account",
+    deleteQuestion: "Delete your account?",
+    deleteConfirm: "Yes, delete my account",
+    deleteKeep: "Keep my account",
+    deleted: "Your account is deleted. Thank you for training with the group.",
+    deletedLink: "Back to the start",
+    organizerBlocked:
+      "Organizers cannot delete their account here yet. Please ask the project owner.",
+    failed: "Astro tripped over a root and could not do that. Please try again.",
   },
   // Motivation (REQ-014). The Astro lines are placeholders until the Astro message system
   // (REQ-017) supplies the catalogue (FR-12.1); a catalogue line replaces `astroIntro`. Never
