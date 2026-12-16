@@ -203,16 +203,19 @@ Signed by the project owner (`AGENTS.md`). Production launch stays blocked while
 | Item | Status | Signed (owner, date) |
 | --- | --- | --- |
 | Provider verification record complete (SC-015) | Pending | Pending |
-| Privacy note approved (OD-010) | Pending | Pending |
+| Privacy note approved (OD-010) | Done | Frank Merwerth, 2026-12-16 |
 | Launch content present (FR-7.17, FR-8.8) | Pending | Pending |
 | Pre-launch fact check done (OQ-3) | Pending | Pending |
 | Owner sign-off | Pending | Pending |
 
 ## Open Security Decisions
 
-- **OD-010 — Privacy-note legal content: DEFERRED.** Owner: project owner, ideally with a privacy-knowledgeable review. The required coverage is FR-1.9; the exact wording blocks launch only. Training data is health-related, so the note asks for explicit consent; account deletion withdraws it.
+None.
 
 ## Resolved security decisions
+
+- **OD-010** — Privacy-note legal content: approved by the project owner on 2026-12-16 (DEC-002, #12). The approved text is `_docs/PRIVACY_NOTICE.md`; `src/ui/text.ts` repeats it and a test keeps both identical, so change the document first, then the copy, and re-approve. Training data is health-related, so the note asks for explicit consent; account deletion withdraws it. Its "Once available" export and deletion lines must be reworded when REQ-018 ships.
+- **DEC-005 (OQ-10, NFR-5.7)** — Post-trek: the application stays available after the trek on 23 July 2027, with no shutdown or read-only mode. Data is kept until the member deletes the account or an Organizer removes the member (as the privacy notice says). Owner decision, 2026-12-16.
 
 - **OD-001** — Canonical paths: see `AGENTS.md`.
 - **OD-002** — Corpus: the two `_docs/` cheat sheets are complete for version 1, with no parent packs. Owner: project owner, who re-evaluates the rules if further packs are adopted.

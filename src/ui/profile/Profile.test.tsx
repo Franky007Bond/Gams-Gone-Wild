@@ -19,31 +19,42 @@ const current: OwnSettingsView = {
   },
 };
 
-describe("AC-04 the privacy note is a clearly marked placeholder until it is approved", () => {
-  it("says it is a placeholder, in words and with a visible badge", () => {
+describe("AC-04 the privacy note is the approved wording (DEC-002)", () => {
+  it("shows no placeholder marker, badge, or notice", () => {
     render(<PrivacyNote />);
-    expect(screen.getByText(text.setup.privacy.placeholderBadge)).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent(text.setup.privacy.placeholderNotice);
-    expect(document.querySelector("[data-privacy-note='placeholder']")).not.toBeNull();
+    expect(screen.queryByText(/placeholder/i)).toBeNull();
+    expect(screen.queryByRole("note")).toBeNull();
+    expect(document.querySelector("[data-privacy-note='approved']")).not.toBeNull();
+    expect(screen.getByText(text.setup.privacy.updated)).toBeInTheDocument();
   });
 
-  it("lists every topic the specification requires (FR-1.9)", () => {
+  it("renders every section heading, paragraph, and bullet", () => {
     render(<PrivacyNote />);
-    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(
-      text.setup.privacy.topics.length,
-    );
-    const all = text.setup.privacy.topics.join(" ").toLowerCase();
+    const sections = text.setup.privacy.sections;
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(sections.length);
+    for (const section of sections) {
+      expect(screen.getByRole("heading", { name: section.heading })).toBeInTheDocument();
+      for (const block of section.blocks) {
+        for (const line of typeof block === "string" ? [block] : block) {
+          expect(screen.getByText(line)).toBeInTheDocument();
+        }
+      }
+    }
+  });
+
+  it("covers every topic the specification requires (FR-1.9)", () => {
+    const all = JSON.stringify(text.setup.privacy.sections).toLowerCase();
     for (const topic of [
       "collect",
-      "why",
       "european union",
-      "who sees",
-      "cookies",
+      "who can see",
+      "only totals",
+      "event name, day, and count",
       "youtube",
       "how long",
       "export",
       "withdraws",
-      "contact",
+      "frank.merwerth@gmail.com",
     ]) {
       expect(all).toContain(topic);
     }
