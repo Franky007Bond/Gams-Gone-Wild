@@ -4,6 +4,7 @@
 // client components.
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { requireEncryptedUrl } from "../security/transport";
 
 export function createAdminClient(
   env: Record<string, string | undefined> = process.env,
@@ -13,14 +14,8 @@ export function createAdminClient(
   if (!url || !serviceRoleKey) {
     throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set on the server");
   }
-  if (!url.startsWith("https://") && !isLocalUrl(url)) {
-    throw new Error("SUPABASE_URL must use https (SC-017)");
-  }
+  requireEncryptedUrl(url, "SUPABASE_URL", env);
   return createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-}
-
-export function isLocalUrl(url: string): boolean {
-  return /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(url);
 }

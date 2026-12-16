@@ -1,13 +1,35 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
-import { DEFAULT_REFERRER_POLICY, SECRET_URL_PATHS, securityHeaderRules } from "./headers";
+import {
+  DEFAULT_REFERRER_POLICY,
+  SECRET_URL_PATHS,
+  STRICT_TRANSPORT_SECURITY,
+  securityHeaderRules,
+} from "./headers";
 
 describe("REQ-024 SC-012 referrer policy", () => {
   it("every page sends the origin only to other sites", () => {
     const [all] = securityHeaderRules();
     expect(all?.source).toBe("/:path*");
-    expect(all?.headers).toEqual([{ key: "Referrer-Policy", value: DEFAULT_REFERRER_POLICY }]);
+    expect(all?.headers).toContainEqual({
+      key: "Referrer-Policy",
+      value: DEFAULT_REFERRER_POLICY,
+    });
     expect(DEFAULT_REFERRER_POLICY).toBe("strict-origin-when-cross-origin");
+  });
+
+  it("REQ-027 SC-017 every page tells browsers to keep using https for two years", () => {
+    const [all] = securityHeaderRules();
+    expect(all?.headers).toContainEqual({
+      key: "Strict-Transport-Security",
+      value: STRICT_TRANSPORT_SECURITY,
+    });
+    expect(STRICT_TRANSPORT_SECURITY).toBe("max-age=63072000");
+    expect(STRICT_TRANSPORT_SECURITY).not.toMatch(/includeSubDomains|preload/);
+    // The secret-URL rules set only the referrer policy, so they do not drop the transport header.
+    for (const rule of securityHeaderRules().slice(1)) {
+      expect(rule.headers.map((header) => header.key)).toEqual(["Referrer-Policy"]);
+    }
   });
 
   it("the magic-link callback and the unsubscribe page send no referrer at all", () => {

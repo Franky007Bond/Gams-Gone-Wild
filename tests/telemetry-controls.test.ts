@@ -728,6 +728,10 @@ describe("AC-05 SC-003 SC-004 SC-017 server-only credentials and encrypted trans
     for (const path of ["src/server/adapters/sentry.ts", "src/server/adapters/resend.ts"]) {
       expect(code(path), path).not.toMatch(/baseUrl|BASE_URL|apiUrl|API_URL|endpoint:/i);
     }
-    expect(read("src/server/adapters/supabase-access.ts")).toMatch(/must use https/);
+    expect(read("src/server/security/transport.ts")).toMatch(/must use https/);
+    for (const path of ["supabase-access", "supabase-admin"]) {
+      expect(read(`src/server/adapters/${path}.ts`)).toMatch(/requireEncryptedUrl\(/);
+    }
+    expect(read("src/server/recap/commands.ts")).toMatch(/requireEncryptedUrl\(/);
   });
 });

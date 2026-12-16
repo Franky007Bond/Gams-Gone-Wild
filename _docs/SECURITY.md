@@ -182,7 +182,7 @@
 
 ## Provider verification record
 
-Completed by the project owner before launch (SC-015). Rows stay pending until verified.
+Completed by the project owner before launch (SC-015). Rows stay pending until verified. A verified value starts with its date (`YYYY-MM-DD`) and names what was checked: a region row names the region, the Sentry row `de.sentry.io`, the keep-alive row the job, the Backups row that the dump is encrypted and where in the EU it is stored, and the free-tier row Vercel, Supabase, Resend, and Sentry. `pnpm launch:check` reads this table and the launch gate below and fails while anything blocks launch.
 
 | Item | Target | Verified value and date |
 | --- | --- | --- |
@@ -195,6 +195,18 @@ Completed by the project owner before launch (SC-015). Rows stay pending until v
 | Backups | Weekly encrypted dump stored in EU | Pending |
 | Free-tier limits | Recorded for Vercel, Supabase, Resend, Sentry | Pending |
 | Email limits | Resend about 3,000/month and 100/day sufficient for 30 members | Pending |
+
+## Launch gate
+
+Signed by the project owner (`AGENTS.md`). Production launch stays blocked while any row is Pending. A row is Done only with the owner's sign-off date (`YYYY-MM-DD`).
+
+| Item | Status | Signed (owner, date) |
+| --- | --- | --- |
+| Provider verification record complete (SC-015) | Pending | Pending |
+| Privacy note approved (OD-010) | Pending | Pending |
+| Launch content present (FR-7.17, FR-8.8) | Pending | Pending |
+| Pre-launch fact check done (OQ-3) | Pending | Pending |
+| Owner sign-off | Pending | Pending |
 
 ## Open Security Decisions
 

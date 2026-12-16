@@ -13,7 +13,6 @@ const adminFrom = vi.hoisted(() => vi.fn());
 vi.mock("@supabase/ssr", () => ({ createServerClient }));
 vi.mock("./supabase-admin", () => ({
   createAdminClient: () => ({ auth: { admin: adminAuth }, from: adminFrom }),
-  isLocalUrl: (url: string) => /^http:\/\/(127\.0\.0\.1|localhost)/.test(url),
 }));
 
 import {

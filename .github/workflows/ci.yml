@@ -59,6 +59,10 @@ jobs:
       # Evidence for the owner's review: each SC rule with the tests that verify it (REQ-028).
       - if: always()
         run: node scripts/verification-report.ts >> "$GITHUB_STEP_SUMMARY"
+      # What still blocks production launch (REQ-027). Informational here: it never fails a pull
+      # request. `pnpm launch:check` fails while anything is pending and is run before launch.
+      - if: always()
+        run: node scripts/launch-check.ts --report >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     runs-on: ubuntu-latest

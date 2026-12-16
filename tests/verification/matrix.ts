@@ -111,11 +111,18 @@ export const MATRIX: Record<string, Evidence> = {
     ],
   },
   "SC-015": {
-    tests: ["tests/provider-record.test.ts", "src/server/adapters/sentry.test.ts"],
+    tests: [
+      "tests/launch-gate.test.ts",
+      "tests/launch-gate-rules.test.ts",
+      "tests/provider-record.test.ts",
+      "src/server/adapters/sentry.test.ts",
+    ],
     outsideRepository:
       "Provider regions, dated evidence, backups and limits are the owner's signed record " +
-      "(AGENTS.md launch gate). The tests check the record's shape and the EU-only Sentry address; " +
-      "REQ-027 (#43) adds the launch gate and the Vercel region.",
+      "(AGENTS.md launch gate). The tests pin the Vercel region and the daily keep-alive, check the " +
+      "record's shape, hold every verified value to its target, and fail `pnpm launch:check` while " +
+      "any row or gate item is pending. Whether a verified value is true (region in the provider's " +
+      "console, a real encrypted dump in EU storage) only the owner can check.",
   },
   "SC-016": {
     tests: [
@@ -124,7 +131,14 @@ export const MATRIX: Record<string, Evidence> = {
       "tests/db/rls.db.test.ts",
     ],
   },
-  "SC-017": { tests: ["tests/telemetry-controls.test.ts"] },
+  "SC-017": {
+    tests: [
+      "tests/telemetry-controls.test.ts",
+      "tests/launch-gate.test.ts",
+      "src/server/security/transport.test.ts",
+      "src/server/security/headers.test.ts",
+    ],
+  },
   "SC-018": {
     tests: ["tests/db/rls.db.test.ts", "tests/db/members.db.test.ts", "tests/db/access.db.test.ts"],
   },

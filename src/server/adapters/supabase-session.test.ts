@@ -46,6 +46,30 @@ describe("session refresh (REQ-003)", () => {
     );
   });
 
+  it("REQ-027 AC-05 SC-017 never contacts a plain-http Supabase address, and keeps the page up", async () => {
+    for (const url of ["http://db.example", "http://localhost.evil.example", "not a url"]) {
+      const response = await refreshSession(new NextRequest("https://app.test/"), {
+        ...env,
+        SUPABASE_URL: url,
+      });
+      expect(response.status).toBe(200);
+    }
+    expect(createServerClient).not.toHaveBeenCalled();
+    // Local development against the local stack still works when not on Vercel.
+    await refreshSession(new NextRequest("https://app.test/"), {
+      ...env,
+      SUPABASE_URL: "http://127.0.0.1:54321",
+    });
+    expect(createServerClient).toHaveBeenCalledTimes(1);
+    // On Vercel the same address is refused.
+    await refreshSession(new NextRequest("https://app.test/"), {
+      ...env,
+      SUPABASE_URL: "http://127.0.0.1:54321",
+      VERCEL_ENV: "production",
+    });
+    expect(createServerClient).toHaveBeenCalledTimes(1);
+  });
+
   it("does not fail the request when the provider is down", async () => {
     getUser.mockRejectedValueOnce(new Error("down"));
     const response = await refreshSession(new NextRequest("https://app.test/"), env);
