@@ -172,6 +172,15 @@ export default defineConfig({
           branches: 100,
           statements: 100,
         },
+        // AGENTS.md: 100% for authorization checks (REQ-028: the Organizer-only challenge writes of
+        // REQ-012 had no threshold; tests/verification-matrix.test.ts now requires one for every
+        // server service that asks the store `isOrganizer(...)`).
+        "src/server/challenges/service.ts": {
+          lines: 100,
+          functions: 100,
+          branches: 100,
+          statements: 100,
+        },
       },
     },
   },
