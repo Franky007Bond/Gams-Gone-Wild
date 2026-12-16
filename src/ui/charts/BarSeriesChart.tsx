@@ -21,10 +21,17 @@ export function BarSeriesChart({ title, points }: { title: string; points: reado
       <div className="gw-chart-plot" role="img" aria-label={`${title}. ${summary}`}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={points.map((p) => ({ label: p.label, value: p.value }))}>
-            <XAxis dataKey="label" tickLine={false} interval="preserveStartEnd" />
+            {/* Axis text and line take the mode's tokens; Recharts' default grey fails in dark mode. */}
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              interval="preserveStartEnd"
+              tick={{ fill: "var(--gw-on-surface)" }}
+              stroke="var(--gw-outline)"
+            />
             <Bar
               dataKey="value"
-              fill="var(--gw-primary)"
+              fill="var(--gw-graphic)"
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
             />
