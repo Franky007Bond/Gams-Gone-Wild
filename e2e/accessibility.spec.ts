@@ -49,18 +49,22 @@ test.describe("AC-02 keyboard operation (desktop)", () => {
         const stop = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
           if (!el || el === document.body) return null;
+          // Elements are told apart by a marker, not by href or text: two links can share both.
+          const revisit = el.hasAttribute("data-focus-seen");
+          el.setAttribute("data-focus-seen", "");
           const style = getComputedStyle(el);
           const box = el.getBoundingClientRect();
           return {
             id: `${el.tagName}:${el.getAttribute("href") ?? el.textContent?.trim().slice(0, 20)}`,
+            revisit,
             style: style.outlineStyle,
             width: style.outlineWidth,
             offset: style.outlineOffset,
             visible: box.width > 0 && box.height > 0,
           };
         });
-        if (!stop || seen.has(stop.id)) break;
-        seen.add(stop.id);
+        if (!stop || stop.revisit) break;
+        seen.add(`${i}:${stop.id}`);
         expect(stop.visible, `${stop.id} is visible when focused`).toBe(true);
         expect(stop.style, `${stop.id} outline style`).toBe("solid");
         expect(stop.width, `${stop.id} outline width`).toBe("2px");
