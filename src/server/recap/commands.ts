@@ -4,6 +4,7 @@
 import { reportRecapFailure } from "@/server/monitoring/commands";
 import { createResendEmailAdapter } from "@/server/adapters/resend";
 import { createRecapStore } from "@/server/adapters/supabase-recap";
+import { requireEncryptedUrl } from "@/server/security/transport";
 import {
   sendWeeklyRecaps,
   unsubscribeByToken,
@@ -14,7 +15,7 @@ import {
 function siteUrl(env: Record<string, string | undefined>): string {
   const value = env.SITE_URL;
   if (!value) throw new Error("SITE_URL must be set on the server");
-  return value.replace(/\/+$/, "");
+  return requireEncryptedUrl(value, "SITE_URL", env).replace(/\/+$/, "");
 }
 
 /**

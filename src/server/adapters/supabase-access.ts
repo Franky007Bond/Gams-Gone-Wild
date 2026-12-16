@@ -3,7 +3,8 @@
 // cookies and every check runs here.
 import { createServerClient } from "@supabase/ssr";
 import type { AccessPort } from "@/server/access/service";
-import { createAdminClient, isLocalUrl } from "./supabase-admin";
+import { requireEncryptedUrl } from "../security/transport";
+import { createAdminClient } from "./supabase-admin";
 
 export interface CookieStore {
   getAll(): { name: string; value: string }[];
@@ -53,11 +54,8 @@ export function readAccessConfig(env: AccessEnv = process.env): AccessConfig {
   if (!url || !anonKey || !siteUrl) {
     throw new Error("SUPABASE_URL, SUPABASE_ANON_KEY, and SITE_URL must be set on the server");
   }
-  for (const value of [url, siteUrl]) {
-    if (!value.startsWith("https://") && !isLocalUrl(value)) {
-      throw new Error("Supabase and site URLs must use https (SC-017)");
-    }
-  }
+  requireEncryptedUrl(url, "SUPABASE_URL", env);
+  requireEncryptedUrl(siteUrl, "SITE_URL", env);
   return { url, anonKey, siteUrl: siteUrl.replace(/\/+$/, "") };
 }
 

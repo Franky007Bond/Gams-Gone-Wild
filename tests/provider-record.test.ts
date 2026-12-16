@@ -4,7 +4,8 @@ import { read } from "./verification/matrix";
 // REQ-028 (SC-015): the provider verification record in _docs/SECURITY.md keeps its targets, and
 // a row can only leave "Pending" with a dated value that matches the target. The owner fills the
 // record before launch; these tests stop a silent edit of a target and a "verified" row that
-// contradicts it. The launch gate that blocks production on pending rows is REQ-027 (#43).
+// contradicts it. The launch gate that blocks production on pending rows is tests/launch-gate.test.ts
+// (REQ-027); this file keeps its own reading of the table as an independent check on the shared one.
 
 interface Row {
   item: string;

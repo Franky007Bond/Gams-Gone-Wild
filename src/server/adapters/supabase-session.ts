@@ -3,6 +3,7 @@
 // and actions still verify the member themselves (SC-001).
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { requireEncryptedUrl } from "../security/transport";
 import { withSessionFlags, type AccessEnv } from "./supabase-access";
 
 export async function refreshSession(
@@ -14,6 +15,13 @@ export async function refreshSession(
   let response = NextResponse.next({ request });
   // Without configuration there is no session to refresh; pages that need one deny by default.
   if (!url || !anonKey) return response;
+  // SC-017: the refresh token goes to this address, so a plain-http one is never contacted. The
+  // access adapter refuses to start with it (REQ-003); here the page simply stays signed out.
+  try {
+    requireEncryptedUrl(url, "SUPABASE_URL", env);
+  } catch {
+    return response;
+  }
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
