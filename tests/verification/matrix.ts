@@ -111,11 +111,13 @@ export const MATRIX: Record<string, Evidence> = {
     ],
   },
   "SC-013": {
-    tests: ["tests/security-matrix.test.ts", "tests/security-boundary.test.ts"],
-    outsideRepository:
-      "Export and deletion commands do not exist yet (REQ-018, #33, blocked on DEC-002/DEC-005); " +
-      "the scoping tests cover every command that exists today. Add the export/delete tests here " +
-      "when REQ-018 lands.",
+    tests: [
+      "tests/security-matrix.test.ts",
+      "tests/security-boundary.test.ts",
+      "tests/account-boundary.test.ts",
+      "src/server/account/service.test.ts",
+      "tests/db/account.db.test.ts",
+    ],
   },
   "SC-014": {
     tests: [
@@ -154,7 +156,12 @@ export const MATRIX: Record<string, Evidence> = {
     ],
   },
   "SC-018": {
-    tests: ["tests/db/rls.db.test.ts", "tests/db/members.db.test.ts", "tests/db/access.db.test.ts"],
+    tests: [
+      "tests/db/rls.db.test.ts",
+      "tests/db/members.db.test.ts",
+      "tests/db/access.db.test.ts",
+      "tests/db/account.db.test.ts",
+    ],
   },
   "SC-019": { tests: ["tests/organizer-boundary.test.ts", "tests/db/health.db.test.ts"] },
   "SC-020": {
@@ -183,6 +190,7 @@ export const CRITICAL_DOMAINS: Record<string, string[]> = {
   "authorization checks": [
     "src/domain/members.ts",
     "src/domain/ids.ts",
+    "src/server/account/service.ts",
     "src/server/analytics/service.ts",
     "src/server/astro/service.ts",
     "src/server/challenges/service.ts",

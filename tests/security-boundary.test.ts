@@ -416,13 +416,15 @@ describe("AC-05 SC-013 export and deletion are scoped to the current member", ()
     }
   });
 
-  it("AC-05 when export and account deletion are added, they must enter the matrix as member commands with no id argument", () => {
-    // REQ-018 (#33) adds them. The first test of this file fails until they are listed in
-    // tests/security/operations.ts; this one fails if they accept a member identifier.
+  it("AC-05 export and account deletion are member commands, and neither accepts a member identifier", () => {
+    // REQ-018 (#33). The first test of this file fails until a new command is listed in
+    // tests/security/operations.ts; this one fails if one of these accepts a member identifier.
     const names = COMMANDS.flatMap((path) => [...exported(path).keys()]);
-    for (const name of names.filter((n) =>
-      /export|deleteAccount|deleteOwnAccount|deleteSelf/i.test(n),
-    )) {
+    const own = names.filter((n) =>
+      /export|deleteAccount|deleteOwnAccount|deleteSelf|accountDeletion/i.test(n),
+    );
+    expect(own.sort()).toEqual(["submitAccountDeletion", "submitDataExport"]);
+    for (const name of own) {
       const operation = Object.values(OPERATIONS)
         .flatMap((ops) => Object.entries(ops))
         .find(([n]) => n === name)?.[1];

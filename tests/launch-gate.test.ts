@@ -95,7 +95,8 @@ describe("AC-02 SC-015 pinned SDKs and no provider outside the EU", () => {
     // `${dsn.host}` is the Sentry address; the adapter accepts only *.de.sentry.io (sentry.test.ts).
     expect([...hosts].filter((host) => !allowed.has(host))).toEqual([]);
     expect(code("src/server/adapters/sentry.ts")).toMatch(/\.de\.sentry\.io/);
-  });
+    // Reads every source file synchronously; on a loaded machine 5 s is not enough.
+  }, 30_000);
 
   it("AC-02 SC-015 Resend is reached only through its SDK; no source file names another email or storage provider", () => {
     const providers =

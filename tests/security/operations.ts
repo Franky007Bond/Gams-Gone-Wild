@@ -36,6 +36,10 @@ const organizer = (file: string, name: string): Operation => ({
 });
 
 export const OPERATIONS: Record<string, Record<string, Operation>> = {
+  account: {
+    submitDataExport: { access: "member" },
+    submitAccountDeletion: { access: "member" },
+  },
   access: {
     submitJoin: { access: "public" },
     submitNewLink: { access: "public" },
