@@ -54,7 +54,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fails when a line of the 80% overall or a 100% critical-path coverage threshold is missed.
       - run: pnpm test
+      # Evidence for the owner's review: each SC rule with the tests that verify it (REQ-028).
+      - if: always()
+        run: node scripts/verification-report.ts >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     runs-on: ubuntu-latest
@@ -125,3 +129,39 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The one check branch protection requires (SC-020, REQ-028). It runs even when a job fails, is
+  # cancelled, or is skipped, because a skipped required check counts as passed. It is green only
+  # when every job above succeeded and the branch contains the current main.
+  ci-gate:
+    needs: [lint, typecheck, test, e2e, build, audit, db, secret-scan]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every required job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | node -e '
+            const jobs = Object.entries(JSON.parse(require("fs").readFileSync(0, "utf8")));
+            for (const [name, job] of jobs) console.log(name + ": " + job.result);
+            const failed = jobs.filter(([, job]) => job.result !== "success").map(([name]) => name);
+            if (failed.length > 0) {
+              console.log("::error::Not green: " + failed.join(", "));
+              process.exit(1);
+            }
+          '
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: Branch contains the current main
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main "$HEAD_SHA"; then
+            echo "::error::The branch is behind main. Update it, then run CI again."
+            exit 1
+          fi
