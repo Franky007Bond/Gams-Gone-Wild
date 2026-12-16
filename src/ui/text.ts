@@ -382,9 +382,7 @@ export const text = {
       ],
     },
   },
-  // First-time setup and Settings (REQ-004; FR-1.7-FR-1.10, FR-1.12). The privacy note is a
-  // clearly marked placeholder until the owner approves the wording (OD-010, FR-1.9): launch stays
-  // gated on that approval. Its bullet points cover the topics FR-1.9 requires, without final copy.
+  // First-time setup and Settings (REQ-004; FR-1.7-FR-1.10, FR-1.12).
   setup: {
     title: "Welcome to the group",
     intro:
@@ -398,23 +396,100 @@ export const text = {
     emailLabel: "Send me a short recap on Sundays",
     emailHint: "You can skip this and change your mind later in Settings.",
     submit: "Save and continue",
+    // Approved wording (DEC-002 / OD-010). Source of truth: _docs/PRIVACY_NOTICE.md; a test keeps
+    // this copy in step with it. A string block is a paragraph, an array block is a bullet list.
     privacy: {
-      title: "Privacy note",
-      placeholderBadge: "Placeholder",
-      placeholderNotice:
-        "This is a placeholder. The final privacy wording is still to be approved and must be in place before launch.",
-      topics: [
-        "What we collect: your activities, effort, notes, display name, and email.",
-        "Why: to support the group's trek training.",
-        "Where it is stored: in the European Union.",
-        "Who sees what: other members see your activities, unless you hide the details as only totals; Organizers see anonymous group counts, never your effort or notes.",
-        "Counting visits: anonymous and without cookies.",
-        "Videos: YouTube loads only after you tap play.",
-        "How long: until you delete your account or an Organizer removes you.",
-        "Your rights: export your data or delete your account in Settings. Deleting your account withdraws your consent.",
-        "Contact: to be added with the final wording.",
-      ],
-      acknowledge: "I have read the privacy note and I agree",
+      title: "Privacy notice",
+      updated: "Last updated: December 16, 2026",
+      sections: [
+        {
+          heading: "Who is responsible",
+          blocks: [
+            "Gams Gone Wild is operated by Munich Trailblazers.",
+            "Questions about privacy or your data: Frank Merwerth, frank.merwerth@gmail.com.",
+          ],
+        },
+        {
+          heading: "What we collect",
+          blocks: [
+            "We collect:",
+            [
+              "your email address, display name, and avatar;",
+              "activities, including date, type, duration, distance, elevation, effort, notes, and whether an activity was imported;",
+              "goals, favorites, cheers, preferences, and your privacy acknowledgement;",
+              "information needed to sign you in and keep the service secure;",
+              "your optional choice to receive a Sunday recap email.",
+            ],
+            "If you import a GPX or TCX file, it is read on your device. We send only the summary values you review and save, together with any effort or notes you enter. The raw file, GPS track, and heart-rate data are not uploaded.",
+            "Some training information may reveal information about your health or fitness.",
+          ],
+        },
+        {
+          heading: "Why we use it",
+          blocks: [
+            "We use your information to:",
+            [
+              "provide the group’s trek-training app;",
+              "show your activities, progress, goals, badges, and group totals;",
+              "operate the member feed and group features;",
+              "manage membership and Organizer functions;",
+              "send sign-in emails and, only if you opt in, Sunday recap emails;",
+              "count anonymous aggregate use of the app;",
+              "detect crashes and failed imports.",
+            ],
+            "We ask for your explicit consent to process your training information for these purposes.",
+          ],
+        },
+        {
+          heading: "Who can see what",
+          blocks: [
+            "Other members can see your display name, avatar, and activities in the group feed. Unless you choose only totals, an activity may include its type and notes. With only totals selected, other members see numbers but not the activity type or notes.",
+            "Organizers can see the member list, including display name, avatar, and join date. Organizers do not receive extra access to your effort or notes.",
+            "The Organizer usage-analytics dashboard contains aggregate counts only. The group-health page contains anonymous group counts and analytics without names. Small inactivity counts are shown as “fewer than 3”.",
+          ],
+        },
+        {
+          heading: "Service providers and storage",
+          blocks: [
+            "Application data is planned to be stored and processed in the European Union:",
+            [
+              "Supabase, Frankfurt, for sign-in and application data;",
+              "Vercel, Frankfurt, for running the application;",
+              "Resend, Ireland, for sign-in emails and opted-in Sunday recap emails;",
+              "Sentry, EU data region, for allowlisted, redacted crash, import-error, and recap-error reports.",
+            ],
+            "The first-party analytics counter stores only an event name, day, and count. It does not store a member ID, cookie, health value, or per-person viewing history.",
+          ],
+        },
+        {
+          heading: "Videos",
+          blocks: [
+            "When an Organizer adds a YouTube video, the server may request its title and thumbnail from YouTube before anyone plays it.",
+            "The YouTube player itself loads only after you tap Play. YouTube may then process information under its own privacy notice.",
+          ],
+        },
+        {
+          heading: "How long we keep it",
+          blocks: [
+            "We keep your member data until you delete your account or an Organizer removes you.",
+            "When an account is deleted or a member is removed, the member’s profile, activities, goals, favorites, and cheers are deleted and group totals are recalculated. Earned group badges remain, and approved suggestions may remain without attribution.",
+            "Information already copied, downloaded, included in a past email, or otherwise seen by another person cannot be recalled.",
+          ],
+        },
+        {
+          heading: "Your choices and rights",
+          blocks: [
+            "Once available, Settings will let you:",
+            ["export your activities, goals, and favorites;", "delete your account."],
+            "Deleting your account withdraws your consent for future processing. Withdrawal does not affect processing that was lawful before withdrawal.",
+            "You may also change your Sunday email choice in Settings or use the unsubscribe link in any recap email. Depending on applicable law, you may also have rights to access, correct, restrict, or object to processing, and to complain to the relevant supervisory authority.",
+          ],
+        },
+      ] as readonly {
+        heading: string;
+        blocks: readonly (string | readonly string[])[];
+      }[],
+      acknowledge: "I have read this privacy notice and consent to the processing described above.",
     },
     errors: {
       required: "Please fill this in.",

@@ -2,8 +2,8 @@
 
 // First-time setup (FR-1.7-FR-1.10): name, avatar, the privacy note with its required
 // acknowledgement, and the optional weekly email. Presentation only: the server validates every
-// field and refuses setup without the acknowledgement (SC-002). The privacy note is a clearly
-// marked placeholder until the owner approves the wording (OD-010).
+// field and refuses setup without the acknowledgement (SC-002). The privacy note is the approved
+// wording from _docs/PRIVACY_NOTICE.md (OD-010).
 import { useActionState } from "react";
 import type { ProfileFormState } from "@/domain/profile";
 import { text } from "@/ui/text";
@@ -19,19 +19,26 @@ export function PrivacyNote() {
     <section
       className="gw-note gw-stack"
       aria-labelledby="privacy-title"
-      data-privacy-note="placeholder"
+      data-privacy-note="approved"
     >
-      <h2 id="privacy-title">
-        {t.title} <span className="gw-tag">{t.placeholderBadge}</span>
-      </h2>
-      <p className="gw-message" role="note">
-        {t.placeholderNotice}
-      </p>
-      <ul>
-        {t.topics.map((topic) => (
-          <li key={topic}>{topic}</li>
-        ))}
-      </ul>
+      <h2 id="privacy-title">{t.title}</h2>
+      <p>{t.updated}</p>
+      {t.sections.map((section) => (
+        <div key={section.heading} className="gw-stack">
+          <h3>{section.heading}</h3>
+          {section.blocks.map((block) =>
+            typeof block === "string" ? (
+              <p key={block}>{block}</p>
+            ) : (
+              <ul key={block.join("|")}>
+                {block.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </div>
+      ))}
     </section>
   );
 }

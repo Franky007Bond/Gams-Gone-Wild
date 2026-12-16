@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { text } from "@/ui/text";
 
 // REQ-004 security tests that look at how the profile boundary is built: no sensitive values in
 // URLs or HTML, no analytics side channel, emoji-only avatars, and setup placed outside the gate.
@@ -78,9 +79,36 @@ describe("REQ-004 security tests", () => {
     expect(read("src/app/setup/page.tsx")).not.toMatch(/needsSetup/);
   });
 
-  it("FR-1.9 the setup form requires the privacy acknowledgement and marks the note as a placeholder", () => {
+  it("FR-1.9 the setup form requires the privacy acknowledgement and shows the approved note", () => {
     const form = read("src/ui/profile/SetupForm.tsx");
     expect(form).toMatch(/name="privacyAcknowledged"[\s\S]*?required/);
-    expect(form).toMatch(/data-privacy-note="placeholder"/);
+    expect(form).toMatch(/data-privacy-note="approved"/);
+    expect(form).not.toMatch(/placeholder/i);
+  });
+
+  it("DEC-002 the in-app privacy note matches _docs/PRIVACY_NOTICE.md word for word", () => {
+    const strip = (line: string) =>
+      line
+        .replace(/\*\*/g, "")
+        .replace(/^(- |## )/, "")
+        .trim();
+    // The document title, the date line, and the acknowledgement are shown separately.
+    const SEPARATE = /^(# |## Acknowledgement|\*\*Last updated|☐)/;
+    const lines = read("_docs/PRIVACY_NOTICE.md")
+      .split(/\r?\n/)
+      .filter((l) => l.trim() && !SEPARATE.test(l))
+      .map(strip);
+    const t = text.setup.privacy;
+    const shown = new Set<string>();
+    for (const s of t.sections) {
+      shown.add(s.heading);
+      for (const b of s.blocks) for (const l of typeof b === "string" ? [b] : b) shown.add(l);
+    }
+    // Bold in the document marks emphasis only; the app copy is plain text.
+    for (const line of lines) expect(shown, line).toContain(line);
+    expect(shown.size).toBe(lines.length);
+    const date = read("_docs/PRIVACY_NOTICE.md").match(/\*\*Last updated:\*\* (.+)/)?.[1];
+    expect(t.updated).toBe(`Last updated: ${date}`);
+    expect(t.acknowledge).toBe(read("_docs/PRIVACY_NOTICE.md").match(/☐ \*\*(.+)\*\*/)?.[1]);
   });
 });
