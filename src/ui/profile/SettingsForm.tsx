@@ -46,7 +46,7 @@ export function SettingsForm({ action, current }: { action: Action; current: Own
 
         <fieldset className="gw-fieldset">
           <legend>{t.preferencesLegend}</legend>
-            <label className="gw-check">
+          <label className="gw-check">
             <input
               type="checkbox"
               name="weeklyEmail"
