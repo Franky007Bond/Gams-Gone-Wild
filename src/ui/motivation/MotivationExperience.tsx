@@ -39,14 +39,14 @@ type Phase =
 function ItemBody({ item }: { item: MotivationItemView }) {
   if (item.kind === "quote") {
     return (
-      <figure className="gw-stack">
+      <figure className="gw-stack gw-pep">
         <blockquote>{item.body}</blockquote>
         {item.attribution ? <figcaption>{item.attribution}</figcaption> : null}
       </figure>
     );
   }
   return (
-    <div className="gw-stack">
+    <div className="gw-stack gw-pep">
       <p>{item.body}</p>
       {item.attribution ? <p className="gw-hint">{item.attribution}</p> : null}
     </div>

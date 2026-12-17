@@ -404,6 +404,36 @@ progress::-moz-progress-bar {
   gap: var(--gw-space-md);
 }
 
+/* Vertical rhythm: top-level blocks on a page are 24px apart, and a section that opens with a
+   heading gets more, so the heading never sits against the card above it. */
+.gw-main > * + * {
+  margin-top: var(--gw-space-lg);
+}
+
+.gw-main > section:not(:first-child),
+.gw-stack > section:not(:first-child) {
+  margin-top: var(--gw-space-xl);
+}
+
+/* The motivation item itself (FR-7.5): bold and larger, so the pep talk is the first thing read. */
+.gw-pep,
+.gw-pep blockquote,
+.gw-pep p {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.gw-pep blockquote {
+  margin: 0;
+}
+
+.gw-pep figcaption,
+.gw-pep .gw-hint {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .gw-actions {
   display: flex;
   flex-wrap: wrap;
