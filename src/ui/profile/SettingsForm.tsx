@@ -43,33 +43,33 @@ export function SettingsForm({ action, current }: { action: Action; current: Own
           displayName={typed.displayName ?? current.profile.displayName}
           avatar={typed.avatar ?? current.profile.avatar.value}
         />
-      </section>
 
-      <fieldset className="gw-card gw-fieldset">
-        <legend>{t.preferencesLegend}</legend>
-        <label className="gw-check">
-          <input
-            type="checkbox"
-            name="weeklyEmail"
-            defaultChecked={current.settings.weeklyEmailOptIn}
-          />
-          <span>{t.weeklyEmail}</span>
-        </label>
-        <label className="gw-check">
-          <input type="checkbox" name="quietAstro" defaultChecked={current.settings.quietAstro} />
-          <span>{t.quietAstro}</span>
-        </label>
-        <p className="gw-hint">{t.quietAstroHint}</p>
-        <label className="gw-check">
-          <input
-            type="checkbox"
-            name="groupComparison"
-            defaultChecked={current.settings.groupComparison}
-          />
-          <span>{t.groupComparison}</span>
-        </label>
-        <p className="gw-hint">{t.groupComparisonHint}</p>
-      </fieldset>
+        <fieldset className="gw-fieldset">
+          <legend>{t.preferencesLegend}</legend>
+          <label className="gw-check">
+            <input
+              type="checkbox"
+              name="weeklyEmail"
+              defaultChecked={current.settings.weeklyEmailOptIn}
+            />
+            <span>{t.weeklyEmail}</span>
+          </label>
+          <label className="gw-check">
+            <input type="checkbox" name="quietAstro" defaultChecked={current.settings.quietAstro} />
+            <span>{t.quietAstro}</span>
+          </label>
+          <p className="gw-hint">{t.quietAstroHint}</p>
+          <label className="gw-check">
+            <input
+              type="checkbox"
+              name="groupComparison"
+              defaultChecked={current.settings.groupComparison}
+            />
+            <span>{t.groupComparison}</span>
+          </label>
+          <p className="gw-hint">{t.groupComparisonHint}</p>
+        </fieldset>
+      </section>
 
       <div className="gw-actions">
         <button type="submit" className="gw-button gw-button--primary" disabled={pending}>
