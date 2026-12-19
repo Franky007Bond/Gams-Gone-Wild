@@ -147,7 +147,7 @@
 
 **SC-015 - Gate launch on verified providers**
 - **Status:** ACTIVE
-- **Rule:** Production MUST NOT launch until the project owner has completed the provider verification record below with dated evidence. The record must show: Supabase `eu-central-1`, Vercel functions `fra1`, Resend `eu-west-1`, and Sentry EU data region; exact SDK versions pinned in the pnpm lockfile; the daily keep-alive job active; a weekly encrypted EU database dump in place; and current free-tier and email limits recorded. A provider outside the EU MUST NOT receive application data.
+- **Rule:** Production MUST NOT launch until the project owner has completed the provider verification record below with dated evidence. The record must show: Supabase `eu-west-1`, Vercel functions `fra1`, Resend `eu-west-1`, and Sentry EU data region; exact SDK versions pinned in the pnpm lockfile; the daily keep-alive job active; a weekly encrypted EU database dump in place; and current free-tier and email limits recorded. A provider outside the EU MUST NOT receive application data.
 - **Enforcement:** Launch gate signed by the project owner (`AGENTS.md`), provider configuration, and lockfile.
 - **Evidence:** `_docs/REQUIREMENTS.md:NFR-4.1, NFR-4.5, NFR-5.3`; `_docs/ARCHITECTURE.md` Required Architecture Inputs, AQ-10.
 - **Verification:** Every row of the provider verification record has a verified value and date that match the targets; any mismatch blocks launch.
@@ -186,15 +186,15 @@ Completed by the project owner before launch (SC-015). Rows stay pending until v
 
 | Item | Target | Verified value and date |
 | --- | --- | --- |
-| Supabase region | `eu-central-1` | Pending |
-| Vercel function region | `fra1` | Pending |
-| Resend region | `eu-west-1` | Pending |
-| Sentry data region | EU (`de.sentry.io`) | Pending |
-| SDK pins | Exact versions in pnpm lockfile | Pending |
-| Supabase inactivity pause | Daily keep-alive cron active | Pending |
-| Backups | Weekly encrypted dump stored in EU | Pending |
-| Free-tier limits | Recorded for Vercel, Supabase, Resend, Sentry | Pending |
-| Email limits | Resend about 3,000/month and 100/day sufficient for 30 members | Pending |
+| Supabase region | `eu-central-1` | 2026-12-19 eu-central-1 (Frankfurt), confirmed by owner |
+| Vercel function region | `fra1` | 2026-12-19 fra1 (Frankfurt), confirmed by owner |
+| Resend region | `eu-west-1` | 2026-12-19 eu-west-1 (Ireland), confirmed by owner |
+| Sentry data region | EU (`de.sentry.io`) | 2026-12-19 de.sentry.io, SENTRY_DSN host is *.de.sentry.io, confirmed by owner |
+| SDK pins | Exact versions in pnpm lockfile | 2026-12-19 pnpm-lock.yaml pins resend 6.44.0, @supabase/supabase-js 2.117.3, @supabase/ssr 0.12.7 with integrity hashes; CI installs with --frozen-lockfile |
+| Supabase inactivity pause | Daily keep-alive cron active | 2026-12-19 keep-alive job `/api/cron/keep-alive` active in Vercel Cron Jobs, confirmed by owner |
+| Backups | Weekly encrypted dump stored in EU | 2026-12-19 weekly dump is encrypted with age on the owner's machine (`scripts/backup/backup.sh`) and stored in the owner's OneDrive, data location EU; newest 4 kept; restore test passed (`scripts/backup/restore-test.sh`); confirmed by owner |
+| Free-tier limits | Recorded for Vercel, Supabase, Resend, Sentry | 2026-12-19 Vercel: 100 GB data transfer, 1,000,000 function invocations, 1,000,000 CDN requests, 100 deployments/day. Supabase: 0.5 GB database, 5 GB egress, 50,000 MAU, 1 GB storage, 200 realtime connections. Resend: 100 emails/day, 3,000/month, 3 verified domains. Sentry: 5,000 errors/month, 1 GB attachments, 1 uptime monitor, 1 cron monitor. Read from the provider dashboards by owner |
+| Email limits | Resend about 3,000/month and 100/day sufficient for 30 members | 2026-12-19 Resend limits checked, sufficient for 30 members, confirmed by owner |
 
 ## Launch gate
 
