@@ -4,7 +4,7 @@
 // client components.
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireEncryptedUrl } from "../security/transport";
+import { requireEncryptedUrl } from "../security/transport.ts";
 
 export function createAdminClient(
   env: Record<string, string | undefined> = process.env,

@@ -615,7 +615,8 @@ export const text = {
         kind: "Choose quote or video.",
         body: "Please add the quote or a brief description (up to 500 characters).",
         attribution: "Please say who said it (up to 100 characters).",
-        videoUrl: "Please paste a YouTube video link.",
+        videoUrl:
+          "Astro cannot use this link. Paste a YouTube link that looks like youtube.com/watch?v=… or youtu.be/…. Links with /shorts/ in them do not work. In that link, replace shorts/ with watch?v= and try again.",
       },
     },
   },

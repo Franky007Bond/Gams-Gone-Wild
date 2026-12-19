@@ -81,6 +81,14 @@
       "attribution": null,
       "video_url": null,
       "mood_tags": []
+    },
+    {
+      "seed_key": "video-01",
+      "kind": "video",
+      "body": "How to get motivated for a run.",
+      "attribution": null,
+      "video_url": "https://www.youtube.com/watch?v=EO6fxTJEbtM",
+      "mood_tags": ["sore_muscles", "tired", "just_lazy"]
     }
   ]
 }

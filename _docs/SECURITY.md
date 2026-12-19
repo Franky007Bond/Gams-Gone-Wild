@@ -204,7 +204,7 @@ Signed by the project owner (`AGENTS.md`). Production launch stays blocked while
 | --- | --- | --- |
 | Provider verification record complete (SC-015) | Pending | Pending |
 | Privacy note approved (OD-010) | Done | Frank Merwerth, 2026-12-16 |
-| Launch content present (FR-7.17, FR-8.8) | Pending | Pending |
+| Launch content present (FR-7.17, FR-8.8) | Done | Frank Merwerth, 2026-12-19 |
 | Pre-launch fact check done (OQ-3) | Pending | Pending |
 | Owner sign-off | Pending | Pending |
 

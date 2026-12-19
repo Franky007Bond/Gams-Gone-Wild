@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { isAstroPose } from "@/domain/astro";
 import { ASTRO_LINE_MAX_LENGTH, ASTRO_SITUATIONS, minimumLines } from "@/domain/astro-lines";
+import { canonicalVideoUrl, parseYouTubeVideoId } from "@/domain/motivation";
 import { SEED_TABLES, parseSeedFile, seedDefaults } from "@/domain/seed";
 import { runSeed, type SeedStore } from "@/server/seed/run-seed";
 
@@ -96,18 +97,29 @@ describe("REQ-017 launch pep talks (FR-7.17)", () => {
     mood_tags: string[];
   }[];
 
+  const pepTalks = rows.filter((row) => row.kind === "pep_talk");
+
   it("AC-03 seed exactly the ten starter Astro pep talks", () => {
     expect(motivation.table).toBe("motivation_items");
-    expect(rows).toHaveLength(10);
-    for (const row of rows) {
-      expect(row.kind).toBe("pep_talk");
+    expect(pepTalks).toHaveLength(10);
+    for (const row of pepTalks) {
       expect(row.attribution).toBeNull();
       expect(row.video_url).toBeNull();
     }
   });
 
-  it("AC-03 holds no quote and no video until the owner supplies and verifies them (DEC-003)", () => {
-    expect(rows.some((row) => row.kind !== "pep_talk")).toBe(false);
+  it("AC-03 holds no quote until the owner supplies and verifies it (DEC-003)", () => {
+    expect(rows.some((row) => row.kind === "quote")).toBe(false);
+  });
+
+  it("AC-03 holds only owner-supplied videos, each stored as a canonical YouTube watch link (SC-009)", () => {
+    const videos = rows.filter((row) => row.kind === "video");
+    for (const row of videos) {
+      const id = parseYouTubeVideoId(row.video_url);
+      expect(id, row.seed_key).not.toBeNull();
+      expect(row.video_url, row.seed_key).toBe(canonicalVideoUrl(id as string));
+    }
+    expect(rows.length).toBe(pepTalks.length + videos.length);
   });
 
   it("AC-03 mood tags are ones the database accepts", () => {
