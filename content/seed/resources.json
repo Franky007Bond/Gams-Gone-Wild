@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "table": "resources",
+  "rows": [
+    {
+      "seed_key": "res-stairs-vertical-01",
+      "category": "stairs_vertical",
+      "title": "5 stair exercises to do at home",
+      "description": "Why stairs are good practice for steep ascents, and how to build them into a weekly routine when there is no mountain nearby.",
+      "url": "https://sportsmedicine.mayoclinic.org/news/5-stair-exercises-to-do-at-home/"
+    },
+    {
+      "seed_key": "res-mobility-injury-prevention-01",
+      "category": "mobility_injury_prevention",
+      "title": "12 Exercises For Strength And Mobility",
+      "description": "Doing these 12 exercises back to back not only increases your strength, but increase your mobility and functional strength as well.",
+      "url": "https://youtu.be/Ytbj0w4ju_4"
+    },
+    {
+      "seed_key": "res-endurance-01",
+      "category": "endurance",
+      "title": "7 Fun Cardio Workouts to Try at the Gym",
+      "description": "explore the benefits of cardio gym workouts and reveal seven fun ways to get your heart rate up",
+      "url": "https://www.planetfitness.com/blog/articles/fun-cardio-gym-workouts"
+    },
+    {
+      "seed_key": "res-routes-01",
+      "category": "dolomites_route_safety",
+      "title": "Hiking in the Dolomites: how to prepare and navigate",
+      "description": "Find practical guidance on how to plan a hike or a trekking itinerary in the Dolomites",
+      "url": "https://www.guidedolomiti.com/en/hiking-dolomites-preparation/"
+    }
+  ]
+}
