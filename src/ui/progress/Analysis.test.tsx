@@ -76,7 +76,12 @@ describe("Analysis", () => {
 
   it("shows weekly bars for the longer ranges", () => {
     render(<Analysis view={view([session("2026-12-15", 60)], "4w")} />);
-    expect(screen.getByText("14 Dec: 1 h")).toBeInTheDocument();
+    expect(screen.getByText("14–20 Dec: 1 h")).toBeInTheDocument();
+  });
+
+  it("labels the since-the-start bars from the first activity to today", () => {
+    render(<Analysis view={view([session("2026-12-15", 60)], "all")} />);
+    expect(screen.getByText("15–16 Dec: 1 h")).toBeInTheDocument();
   });
 
   it("AC-02 shows the load label with the baseline and weeks used", () => {

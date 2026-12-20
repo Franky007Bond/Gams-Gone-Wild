@@ -31,6 +31,24 @@ export function formatDay(date: string): string {
   });
 }
 
+/** "14–20 Dec" within one month, "28 Dec – 3 Jan" across months, "20 Dec" for a single day. */
+export function formatDateRange(start: string, end: string): string {
+  if (start >= end) return formatWeekStart(start);
+  const from = utcDate(start);
+  const to = utcDate(end);
+  const sameMonth =
+    from.getUTCMonth() === to.getUTCMonth() && from.getUTCFullYear() === to.getUTCFullYear();
+  if (!sameMonth) return `${formatWeekStart(start)} – ${formatWeekStart(end)}`;
+  return `${from.getUTCDate()}–${formatWeekStart(end)}`;
+}
+
+/** The ISO date `days` after `date`. */
+export function addDaysIso(date: string, days: number): string {
+  const result = utcDate(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
 /** "8 Dec" for the Monday that starts a week. */
 export function formatWeekStart(date: string): string {
   return utcDate(date).toLocaleDateString("en-GB", {
