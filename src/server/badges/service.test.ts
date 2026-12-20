@@ -6,6 +6,7 @@ import {
   evaluateBadges,
   readGroupBadges,
   readShelf,
+  readUnseenBadges,
   type BadgeAwardStore,
   type BadgeDeps,
   type BadgeReadStore,
@@ -65,6 +66,9 @@ interface World {
   failMember: boolean;
   failGroup: boolean;
   failCatalogue: boolean;
+  failMarkSeen: boolean;
+  /** Member id to the keys whose celebration was shown. */
+  seen: Map<string, Set<string>>;
   awardCalls: number;
 }
 
@@ -79,6 +83,8 @@ function world(overrides: Partial<World> = {}): World {
     failMember: false,
     failGroup: false,
     failCatalogue: false,
+    failMarkSeen: false,
+    seen: new Map(),
     awardCalls: 0,
     ...overrides,
   };
@@ -104,6 +110,11 @@ function deps(w: World): BadgeDeps {
     },
     async listEarnedGroup() {
       return new Map([...w.groupBadges].map(([key, v]) => [key, v.at]));
+    },
+    async listUnseen(userId) {
+      return [...(w.memberBadges.get(userId) ?? new Map<string, string>()).keys()].filter(
+        (key) => !(w.seen.get(userId) ?? new Set<string>()).has(key),
+      );
     },
   };
   const awards: BadgeAwardStore = {
@@ -134,9 +145,64 @@ function deps(w: World): BadgeDeps {
       }
       return created;
     },
+    async markSeen(userId, keys) {
+      if (w.failMarkSeen) throw new Error("down");
+      const seen = w.seen.get(userId) ?? new Set<string>();
+      for (const key of keys) seen.add(key);
+      w.seen.set(userId, seen);
+    },
   };
   return { reads, awards, now: () => NOW };
 }
+
+describe("badge celebration: new, not yet shown", () => {
+  it("lists a badge earned outside an activity as unseen, and not again once marked", async () => {
+    const w = world();
+    w.memberBadges.set(ALICE.id, new Map([["first-steps", NOW.toISOString()]]));
+    const d = deps(w);
+    expect(await readUnseenBadges(d, ALICE.id)).toEqual([
+      { key: "first-steps", name: "Name first-steps" },
+    ]);
+    await d.awards.markSeen(ALICE.id, ["first-steps"]);
+    expect(await readUnseenBadges(d, ALICE.id)).toEqual([]);
+  });
+
+  it("only lists the member's own badges", async () => {
+    const w = world();
+    w.memberBadges.set(BOB.id, new Map([["first-steps", NOW.toISOString()]]));
+    expect(await readUnseenBadges(deps(w), ALICE.id)).toEqual([]);
+  });
+
+  it("skips a badge that left the active catalogue", async () => {
+    const w = world({ catalogue: [] });
+    w.memberBadges.set(ALICE.id, new Map([["first-steps", NOW.toISOString()]]));
+    expect(await readUnseenBadges(deps(w), ALICE.id)).toEqual([]);
+  });
+
+  it("an activity save marks its own badges as seen, so the app frame does not repeat them", async () => {
+    const w = world();
+    w.sessions.set(ALICE.id, [session("2026-12-16")]);
+    const d = deps(w);
+    const result = await createBadgeEffects(d).afterChange(ALICE.id, {
+      kind: "created",
+      activityId: "x",
+    });
+    expect(result.newBadges.map((b) => b.key)).toEqual(["first-steps"]);
+    expect(await readUnseenBadges(d, ALICE.id)).toEqual([]);
+  });
+
+  it("a failed mark does not lose the award or the save screen's badges", async () => {
+    const w = world({ failMarkSeen: true });
+    w.sessions.set(ALICE.id, [session("2026-12-16")]);
+    const d = deps(w);
+    const result = await createBadgeEffects(d).afterChange(ALICE.id, {
+      kind: "created",
+      activityId: "x",
+    });
+    expect(result.newBadges.map((b) => b.key)).toEqual(["first-steps"]);
+    expect(w.memberBadges.get(ALICE.id)?.has("first-steps")).toBe(true);
+  });
+});
 
 describe("REQ-012 badge evaluation (AC-01, AC-02, AC-03)", () => {
   it("AC-01 awards every newly true badge from one save, in one pass", async () => {

@@ -209,6 +209,12 @@ describe("REQ-006 migrations (static checks, no database needed)", () => {
     );
   });
 
+  it("badge celebration: seen_at exists, old badges start as seen, and members cannot write it", () => {
+    expect(sqlNoComments).toMatch(/alter table public\.user_badges add column seen_at timestamptz/);
+    expect(sqlNoComments).toMatch(/update public\.user_badges set seen_at = now\(\)/);
+    expect(sqlNoComments).not.toMatch(/grant (insert|update|delete)[^;]*public\.user_badges/i);
+  });
+
   it("SC-004 the service-role key is never exposed under a NEXT_PUBLIC_ name", () => {
     const envExample = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     expect(envExample).not.toMatch(/NEXT_PUBLIC_\w*(SERVICE|SECRET)/i);

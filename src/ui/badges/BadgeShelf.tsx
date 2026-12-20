@@ -4,15 +4,20 @@
 import type { BadgeShelfView, BadgeTeaserView, EarnedBadgeView } from "@/domain/badges";
 import { text } from "@/ui/text";
 import { AstroMoment } from "@/ui/astro/AstroMoment";
+import { BadgeIcon } from "@/ui/badges/BadgeIcon";
 
 function EarnedItem({ badge }: { badge: EarnedBadgeView }) {
   return (
-    <li className="gw-card gw-badge">
-      <h3>{badge.name}</h3>
-      <p>{badge.description}</p>
-      <p className="gw-hint">
-        {text.badges.families[badge.family]} · {text.badges.earnedOn} {badge.earnedAt.slice(0, 10)}
-      </p>
+    <li className="gw-card gw-badge gw-badge--row">
+      <BadgeIcon badgeKey={badge.key} size={72} className="gw-badge-icon gw-badge-icon--side" />
+      <div className="gw-badge-text">
+        <h3>{badge.name}</h3>
+        <p>{badge.description}</p>
+        <p className="gw-hint">
+          {text.badges.families[badge.family]} · {text.badges.earnedOn}{" "}
+          {badge.earnedAt.slice(0, 10)}
+        </p>
+      </div>
     </li>
   );
 }

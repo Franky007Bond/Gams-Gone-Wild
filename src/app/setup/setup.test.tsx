@@ -23,6 +23,7 @@ vi.mock("@/server/profile/commands", () => ({
   readOwnProfileSettings: vi.fn(),
 }));
 vi.mock("@/server/astro/commands", () => ({ readAstroContext: async () => null }));
+vi.mock("@/server/badges/commands", () => ({ readOwnUnseenBadges: async () => null }));
 vi.mock("@/server/goals/commands", () => ({
   submitGoal: vi.fn(),
   submitGoalPause: vi.fn(),

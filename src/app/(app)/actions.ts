@@ -1,6 +1,12 @@
 "use server";
 
 import { reportBrowserEvent } from "@/server/analytics/commands";
+import { markOwnBadgesSeen } from "@/server/badges/commands";
+
+/** The member has seen the celebration for these badges. Takes anything; only keys are used. */
+export async function markBadgesSeenAction(keys: unknown): Promise<void> {
+  await markOwnBadgesSeen(keys);
+}
 
 /**
  * The browser's one way to ask for a count (SC-006). It takes whatever the caller sent, because a

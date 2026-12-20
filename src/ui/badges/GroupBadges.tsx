@@ -1,7 +1,8 @@
-// Group badges on the home screen (FR-5.6). Presentation only; text only (SC-010).
+// Group badges on the home screen (FR-5.6). Presentation only; names render as text (SC-010).
 import Link from "next/link";
 import type { GroupBadgeView } from "@/domain/badges";
 import { text } from "@/ui/text";
+import { BadgeIcon } from "@/ui/badges/BadgeIcon";
 
 export function GroupBadges({ badges }: { badges: readonly GroupBadgeView[] }) {
   return (
@@ -12,9 +13,16 @@ export function GroupBadges({ badges }: { badges: readonly GroupBadgeView[] }) {
       ) : (
         <ul className="gw-goals">
           {badges.map((badge) => (
-            <li key={badge.key} className="gw-card gw-badge">
-              <h3>{badge.name}</h3>
-              <p>{badge.description}</p>
+            <li key={badge.key} className="gw-card gw-badge gw-badge--row">
+              <BadgeIcon
+                badgeKey={badge.key}
+                size={72}
+                className="gw-badge-icon gw-badge-icon--side"
+              />
+              <div className="gw-badge-text">
+                <h3>{badge.name}</h3>
+                <p>{badge.description}</p>
+              </div>
             </li>
           ))}
         </ul>

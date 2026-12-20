@@ -73,6 +73,8 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
   badges: {
     readOwnShelf: { access: "member" },
     readGroupBadgesIfSignedIn: { access: "member-optional" },
+    readOwnUnseenBadges: { access: "member-optional" },
+    markOwnBadgesSeen: { access: "member-optional" },
     badgeEffects: { access: "internal" },
     recheckBadges: { access: "internal" },
   },

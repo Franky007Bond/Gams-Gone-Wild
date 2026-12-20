@@ -120,6 +120,17 @@ export function createBadgeReadStore(
       if (error) throw new Error("could not list group badges");
       return new Map((data ?? []).map((row) => [row.badge_key as string, row.earned_at as string]));
     },
+
+    async listUnseen(userId) {
+      const { data, error } = await client()
+        .from("user_badges")
+        .select("badge_key")
+        .eq("user_id", userId)
+        .is("seen_at", null)
+        .order("earned_at", { ascending: true });
+      if (error) throw new Error("could not list unseen badges");
+      return (data ?? []).map((row) => row.badge_key as string);
+    },
   };
 }
 
@@ -181,6 +192,18 @@ export function createBadgeAwardStore(
         .select("badge_key");
       if (error) throw new Error("could not award group badges");
       return (data ?? []).map((row) => row.badge_key as string);
+    },
+
+    async markSeen(userId, keys) {
+      if (keys.length === 0) return;
+      // `userId` is the verified member's id; only that member's still-unseen rows change.
+      const { error } = await createAdminClient(env)
+        .from("user_badges")
+        .update({ seen_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        .in("badge_key", [...keys])
+        .is("seen_at", null);
+      if (error) throw new Error("could not mark badges as seen");
     },
   };
 }
