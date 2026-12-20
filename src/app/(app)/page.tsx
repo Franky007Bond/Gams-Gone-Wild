@@ -66,18 +66,24 @@ export default async function HomePage() {
           {text.countdown.loading}
         </p>
       ) : null}
-      {goals.value ? <GoalCards view={goals.value} /> : null}
-      {goals.failed ? (
-        <p className="gw-message" role="status">
-          {text.goals.errors.loading}
-        </p>
-      ) : null}
-      {challenge.value ? <ChallengeCard view={challenge.value} /> : null}
-      {challenge.failed ? (
-        <p className="gw-message" role="status">
-          {text.challenge.loading}
-        </p>
-      ) : null}
+      <div className="gw-pair">
+        <div className="gw-stack">
+          {goals.value ? <GoalCards view={goals.value} /> : null}
+          {goals.failed ? (
+            <p className="gw-message" role="status">
+              {text.goals.errors.loading}
+            </p>
+          ) : null}
+        </div>
+        <div className="gw-stack">
+          {challenge.value ? <ChallengeCard view={challenge.value} /> : null}
+          {challenge.failed ? (
+            <p className="gw-message" role="status">
+              {text.challenge.loading}
+            </p>
+          ) : null}
+        </div>
+      </div>
       {badges.value ? <GroupBadges badges={badges.value} /> : null}
       {badges.failed ? (
         <p className="gw-message" role="status">
