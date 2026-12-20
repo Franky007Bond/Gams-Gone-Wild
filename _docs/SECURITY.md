@@ -147,7 +147,7 @@
 
 **SC-015 - Gate launch on verified providers**
 - **Status:** ACTIVE
-- **Rule:** Production MUST NOT launch until the project owner has completed the provider verification record below with dated evidence. The record must show: Supabase `eu-west-1`, Vercel functions `fra1`, Resend `eu-west-1`, and Sentry EU data region; exact SDK versions pinned in the pnpm lockfile; the daily keep-alive job active; a weekly encrypted EU database dump in place; and current free-tier and email limits recorded. A provider outside the EU MUST NOT receive application data.
+- **Rule:** Production MUST NOT launch until the project owner has completed the provider verification record below with dated evidence. The record must show: Supabase `eu-central-1`, Vercel functions `fra1`, Resend `eu-west-1`, and Sentry EU data region; exact SDK versions pinned in the pnpm lockfile; the daily keep-alive job active; a weekly encrypted EU database dump in place; and current free-tier and email limits recorded. A provider outside the EU MUST NOT receive application data.
 - **Enforcement:** Launch gate signed by the project owner (`AGENTS.md`), provider configuration, and lockfile.
 - **Evidence:** `_docs/REQUIREMENTS.md:NFR-4.1, NFR-4.5, NFR-5.3`; `_docs/ARCHITECTURE.md` Required Architecture Inputs, AQ-10.
 - **Verification:** Every row of the provider verification record has a verified value and date that match the targets; any mismatch blocks launch.
@@ -202,11 +202,11 @@ Signed by the project owner (`AGENTS.md`). Production launch stays blocked while
 
 | Item | Status | Signed (owner, date) |
 | --- | --- | --- |
-| Provider verification record complete (SC-015) | Pending | Pending |
+| Provider verification record complete (SC-015) | Done | Frank Merwerth, 2026-12-20 |
 | Privacy note approved (OD-010) | Done | Frank Merwerth, 2026-12-16 |
 | Launch content present (FR-7.17, FR-8.8) | Done | Frank Merwerth, 2026-12-19 |
-| Pre-launch fact check done (OQ-3) | Pending | Pending |
-| Owner sign-off | Pending | Pending |
+| Pre-launch fact check done (OQ-3) | Done | Frank Merwerth, 2026-12-20 |
+| Owner sign-off | Done | Frank Merwerth, 2026-12-20 |
 
 ## Open Security Decisions
 
