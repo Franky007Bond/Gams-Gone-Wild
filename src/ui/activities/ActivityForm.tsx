@@ -15,6 +15,7 @@ import {
 import { ACTIVITY_TYPES } from "@/domain/activity-types";
 import type { OwnActivityView } from "@/domain/views";
 import { AstroMoment } from "@/ui/astro/AstroMoment";
+import { BadgeCelebration } from "@/ui/badges/BadgeCelebration";
 import { text } from "@/ui/text";
 import { fieldErrorMessage } from "./messages";
 
@@ -96,19 +97,7 @@ function ActivityFields({
             kind="celebration"
           />
         ))}
-        {state.newBadges.length > 0 ? (
-          <section className="gw-card" aria-labelledby="new-badges-title">
-            <h2 id="new-badges-title">{text.activity.newBadges}</h2>
-            <ul>
-              {state.newBadges.map((badge) => (
-                <li key={badge.key}>
-                  {badge.group ? `${text.badges.groupEarned}: ` : ""}
-                  {badge.name}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <BadgeCelebration badges={state.newBadges} />
         <div className="gw-actions">
           <button type="button" className="gw-button gw-button--primary" onClick={onContinue}>
             {continueLabel}

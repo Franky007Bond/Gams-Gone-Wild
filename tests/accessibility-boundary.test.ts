@@ -198,7 +198,8 @@ describe("REQ-023 meaning without color and text alternatives (NFR-3.4, NFR-3.5)
   it("AC-05 icons are hidden from assistive technology, and the chart is a labelled image", () => {
     expect(source("src/ui/shell/Icon.tsx")).toContain('aria-hidden="true"');
     expect(source("src/ui/charts/BarSeriesChart.tsx")).toMatch(/role="img"\s+aria-label=/);
-    expect(source("src/ui/charts/BarSeriesChart.tsx")).toContain("gw-chart-values");
+    // Every value is printed as text above its bar, not only drawn.
+    expect(source("src/ui/charts/BarSeriesChart.tsx")).toContain("LabelList");
   });
 });
 

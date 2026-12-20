@@ -11,11 +11,13 @@ const reads = vi.hoisted(() => ({
   readMemberFacts: vi.fn(),
   listEarned: vi.fn(),
   listEarnedGroup: vi.fn(),
+  listUnseen: vi.fn(),
 }));
 const awards = vi.hoisted(() => ({
   readGroupFacts: vi.fn(),
   awardMember: vi.fn(),
   awardGroup: vi.fn(),
+  markSeen: vi.fn(),
 }));
 const createBadgeReadStore = vi.hoisted(() => vi.fn());
 const createBadgeAwardStore = vi.hoisted(() => vi.fn());
@@ -27,7 +29,14 @@ vi.mock("@/server/adapters/supabase-badges", () => ({
   createBadgeAwardStore,
 }));
 
-import { badgeEffects, readGroupBadgesIfSignedIn, readOwnShelf, recheckBadges } from "./commands";
+import {
+  badgeEffects,
+  markOwnBadgesSeen,
+  readGroupBadgesIfSignedIn,
+  readOwnShelf,
+  readOwnUnseenBadges,
+  recheckBadges,
+} from "./commands";
 
 const ME = { id: "11111111-1111-4111-8111-111111111111" };
 const CATALOGUE = [
@@ -74,6 +83,8 @@ beforeEach(() => {
   });
   awards.awardMember.mockImplementation(async (_id: string, keys: string[]) => keys);
   awards.awardGroup.mockResolvedValue([]);
+  awards.markSeen.mockResolvedValue(undefined);
+  reads.listUnseen.mockResolvedValue([]);
 });
 
 describe("badge commands", () => {
@@ -113,6 +124,31 @@ describe("badge commands", () => {
     const result = await effects.afterChange(ME.id, { kind: "created", activityId: "x" });
     expect(result.newBadges).toEqual([{ key: "first-steps", name: "First Steps" }]);
     expect(awards.awardMember).toHaveBeenCalledWith(ME.id, ["first-steps"]);
+  });
+
+  it("SC-001 the unseen read returns nothing without a session and reads nothing", async () => {
+    getCurrentMember.mockResolvedValue(null);
+    expect(await readOwnUnseenBadges()).toBeNull();
+    expect(createBadgeReadStore).not.toHaveBeenCalled();
+  });
+
+  it("returns the verified member's unseen badges, and nothing when the read fails", async () => {
+    reads.listUnseen.mockResolvedValue(["first-steps"]);
+    expect(await readOwnUnseenBadges()).toEqual([{ key: "first-steps", name: "First Steps" }]);
+    expect(reads.listUnseen).toHaveBeenCalledWith(ME.id);
+    reads.listUnseen.mockRejectedValue(new Error("db down"));
+    expect(await readOwnUnseenBadges()).toBeNull();
+  });
+
+  it("SC-001 marks only the verified member's badges, and only from a list of text keys", async () => {
+    await markOwnBadgesSeen(["first-steps", 42, null]);
+    expect(awards.markSeen).toHaveBeenCalledWith(ME.id, ["first-steps"]);
+    awards.markSeen.mockClear();
+    await markOwnBadgesSeen("first-steps");
+    await markOwnBadgesSeen({ keys: ["x"] });
+    getCurrentMember.mockResolvedValue(null);
+    await markOwnBadgesSeen(["first-steps"]);
+    expect(awards.markSeen).not.toHaveBeenCalled();
   });
 
   it("rechecks after a cheer, favorite, or approval, and never throws", async () => {

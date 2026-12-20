@@ -14,6 +14,10 @@ const needsSetup = vi.hoisted(() => vi.fn(async () => false));
 vi.mock("next/navigation", () => ({ usePathname: () => "/", redirect: vi.fn() }));
 vi.mock("@/server/profile/commands", () => ({ needsSetup }));
 vi.mock("@/server/astro/commands", () => ({ readAstroContext: async () => null }));
+vi.mock("@/server/badges/commands", () => ({
+  readOwnUnseenBadges: async () => null,
+  readGroupBadgesIfSignedIn: async () => null,
+}));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>

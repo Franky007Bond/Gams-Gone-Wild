@@ -156,7 +156,7 @@ describe("activity form", () => {
     await waitFor(() =>
       expect(screen.getByText(text.activity.savedCelebration)).toBeInTheDocument(),
     );
-    expect(screen.getByRole("heading", { name: text.activity.newBadges })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: text.badges.celebrationOne })).toBeInTheDocument();
     expect(screen.getByText("First Steps")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: text.activity.actions.viewAll })).toHaveAttribute(
       "href",
@@ -178,7 +178,7 @@ describe("activity form", () => {
     await waitFor(() =>
       expect(screen.getByText(text.activity.savedCelebration)).toBeInTheDocument(),
     );
-    expect(screen.queryByText(text.activity.newBadges)).not.toBeInTheDocument();
+    expect(screen.queryByText(text.badges.celebrationOne)).not.toBeInTheDocument();
     expect(screen.queryByText(text.goals.reactions.half, { exact: false })).not.toBeInTheDocument();
   });
 

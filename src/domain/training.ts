@@ -114,6 +114,8 @@ export interface AnalysisView {
   range: AnalysisRange;
   from: string;
   to: string;
+  /** The day the view was built for, so labels can end at today instead of the end of the week. */
+  today: string;
   /** Null when there is data in the range. */
   empty: EmptyReason | null;
   totals: Totals;
@@ -377,6 +379,7 @@ export function buildAnalysis(input: {
     range,
     from,
     to,
+    today,
     empty,
     totals: sumTotals(inRange),
     bars: { kind: range === "7d" ? "daily" : "weekly", buckets },

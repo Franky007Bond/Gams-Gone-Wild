@@ -3,13 +3,34 @@
 import type { AnalysisView, ComparisonView } from "@/domain/training";
 import { AstroMoment } from "@/ui/astro/AstroMoment";
 import { BarSeriesChart, type BarPoint } from "@/ui/charts/BarSeriesChart";
-import { formatDay, formatKm, formatMeters, formatMinutes, formatWeekStart } from "@/ui/format";
+import {
+  addDaysIso,
+  formatDateRange,
+  formatDay,
+  formatKm,
+  formatMeters,
+  formatMinutes,
+  formatWeekStart,
+} from "@/ui/format";
 import { text } from "@/ui/text";
+
+/** "Mon 14" for a day; "14–20 Dec" for a week. "Since the start" is cut to first activity - today. */
+function barLabel(view: AnalysisView, start: string): string {
+  if (view.bars.kind === "daily") return formatDay(start);
+  const weekEnd = addDaysIso(start, 6);
+  if (view.range === "all") {
+    return formatDateRange(
+      start < view.from ? view.from : start,
+      weekEnd > view.today ? view.today : weekEnd,
+    );
+  }
+  return formatDateRange(start, weekEnd);
+}
 
 function points(view: AnalysisView, pick: (b: AnalysisView["bars"]["buckets"][number]) => number) {
   return (format: (n: number) => string): BarPoint[] =>
     view.bars.buckets.map((bucket) => ({
-      label: view.bars.kind === "daily" ? formatDay(bucket.start) : formatWeekStart(bucket.start),
+      label: barLabel(view, bucket.start),
       value: pick(bucket),
       valueText: format(pick(bucket)),
     }));

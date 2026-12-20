@@ -315,7 +315,16 @@ progress::-moz-progress-bar {
 .gw-chips {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--gw-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gw-chips > li {
+  display: flex;
+  margin: 0;
 }
 
 .gw-chip {
@@ -413,6 +422,136 @@ progress::-moz-progress-bar {
 .gw-main > section:not(:first-child),
 .gw-stack > section:not(:first-child) {
   margin-top: var(--gw-space-xl);
+}
+
+/* Two sections side by side on a wide layout (Home: "Your week" and "Group challenge"). On
+   phones and narrow windows they stack, one under the other. */
+.gw-pair {
+  display: grid;
+  gap: var(--gw-space-xl);
+  margin-top: var(--gw-space-xl);
+}
+
+@media (min-width: 1100px) {
+  .gw-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Badge celebration: the new badge large and centred, confetti over the whole screen. */
+.gw-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Each piece flies up and outwards from a lower corner, then falls and fades. Motion is CSS only
+   (the per-piece numbers come inline from the component), and the global reduced-motion rule at
+   the end of this file ends every piece at once, invisible. */
+.gw-confetti-piece {
+  position: absolute;
+  bottom: 15%;
+  width: 10px;
+  height: 6px;
+  opacity: 0;
+  animation: gw-confetti-fly 3200ms cubic-bezier(0.2, 0.7, 0.4, 1) var(--delay) both;
+}
+
+@keyframes gw-confetti-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  5% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.7), calc(var(--up) * -1))
+      rotate(calc(var(--turn) * 0.4));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--down)) rotate(var(--turn));
+  }
+}
+
+.gw-celebration {
+  text-align: center;
+  animation: gw-celebration-pop 500ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* Over the whole app when badges were earned elsewhere (cheer, favorite, approval). */
+.gw-celebration-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: var(--gw-space-md);
+  background: rgb(0 0 0 / 0.55);
+  overflow-y: auto;
+}
+
+.gw-celebration-dialog {
+  display: grid;
+  gap: var(--gw-space-md);
+  width: min(100%, 420px);
+}
+
+.gw-celebration-dialog .gw-actions {
+  justify-content: center;
+}
+
+.gw-celebration-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gw-space-lg);
+  margin: var(--gw-space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gw-celebration-badge {
+  display: grid;
+  justify-items: center;
+  gap: var(--gw-space-sm);
+  max-width: 220px;
+  font-size: 18px;
+}
+
+.gw-celebration-icon {
+  width: 160px;
+  height: 160px;
+  animation: gw-celebration-spin 900ms ease-out both;
+}
+
+@keyframes gw-celebration-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gw-celebration-spin {
+  from {
+    transform: scale(0.3) rotate(-25deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
 }
 
 /* The motivation item itself (FR-7.5): bold and larger, so the pep talk is the first thing read. */
@@ -794,15 +933,6 @@ progress::-moz-progress-bar {
   height: 160px;
 }
 
-.gw-chart-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gw-space-sm) var(--gw-space-md);
-  list-style: none;
-  margin: var(--gw-space-sm) 0 0;
-  padding: 0;
-}
-
 .gw-shares {
   list-style: none;
   margin: 0;
@@ -835,6 +965,41 @@ progress::-moz-progress-bar {
   padding: var(--gw-space-sm);
   text-align: left;
   border-bottom: 1px solid var(--gw-outline);
+}
+
+.gw-badge-icon {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+/* Image directly beside the text, vertically centred against it. */
+.gw-badge--row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gw-space-md);
+}
+
+.gw-badge-icon--side {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  margin-inline: 0;
+}
+
+.gw-badge-text {
+  min-width: 0;
+}
+
+.gw-badge-text > :first-child {
+  margin-top: 0;
+}
+
+.gw-badge-text > :last-child {
+  margin-bottom: 0;
 }
 
 .gw-goals {

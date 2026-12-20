@@ -11,6 +11,9 @@ export default defineConfig({
     // Plain Node by default: jsdom is heavy. Component tests opt in with a
     // `// @vitest-environment jsdom` comment on the first line.
     environment: "node",
+    // The boundary tests under tests/ read every source file synchronously; with coverage on and
+    // many workers at once on Windows that can pass 5 s without anything being wrong.
+    testTimeout: 15_000,
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     // Database tests need a running Supabase stack; they run via `pnpm test:db`.

@@ -95,7 +95,11 @@ describe("badge shelf (FR-5.5)", () => {
       teasers: [],
     };
     const { container } = render(<BadgeShelf view={hostile} />);
-    expect(container.querySelector("img:not(.gw-astro-img)")).toBeNull();
+    // The only pictures are Astro and the badge's own icon, whose path comes from the key,
+    // never from the catalogue text.
+    expect(container.querySelector("img:not(.gw-astro-img):not(.gw-badge-icon)")).toBeNull();
+    expect(container.querySelectorAll("img.gw-badge-icon")).toHaveLength(1);
+    expect(container.querySelector(".gw-badge-icon")).toHaveAttribute("src", "/badges/x.png");
     expect(container.querySelector("b")).toBeNull();
     expect(screen.getByText("<b>bold</b>")).toBeInTheDocument();
   });

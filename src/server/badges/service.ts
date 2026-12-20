@@ -30,6 +30,8 @@ export interface BadgeReadStore {
   /** Badge key to the time it was earned, for this member. */
   listEarned(userId: string): Promise<Map<string, string>>;
   listEarnedGroup(): Promise<Map<string, string>>;
+  /** Keys of this member's badges whose celebration has not been shown yet, oldest first. */
+  listUnseen(userId: string): Promise<string[]>;
 }
 
 /**
@@ -46,6 +48,8 @@ export interface BadgeAwardStore {
    */
   awardMember(userId: string, keys: readonly string[]): Promise<string[]>;
   awardGroup(awards: readonly { key: string; challengeId: string | null }[]): Promise<string[]>;
+  /** Marks these badges of the member as celebrated. Only unseen rows change; others are left alone. */
+  markSeen(userId: string, keys: readonly string[]): Promise<void>;
 }
 
 export interface BadgeDeps {
@@ -123,11 +127,39 @@ export async function evaluateBadges(deps: BadgeDeps, userId: string): Promise<N
   return newBadges;
 }
 
+/**
+ * The member's badges that were earned but whose celebration has not been shown yet. Badges that
+ * left the active catalogue are skipped: there is no name to show for them.
+ */
+export async function readUnseenBadges(deps: BadgeDeps, userId: string): Promise<NewBadge[]> {
+  const keys = await deps.reads.listUnseen(userId);
+  if (keys.length === 0) return [];
+  const names = new Map(
+    readCatalogue(await deps.reads.readCatalogue()).map((r) => [r.key, r.name]),
+  );
+  const unseen: NewBadge[] = [];
+  for (const key of keys) {
+    const name = names.get(key);
+    if (name !== undefined) unseen.push({ key, name });
+  }
+  return unseen;
+}
+
 /** The recalculation step that runs after every activity change (FR-5.1, FR-2.18). */
 export function createBadgeEffects(deps: BadgeDeps): ActivityEffects {
   return {
     async afterChange(userId) {
-      return { newBadges: await evaluateBadges(deps, userId) };
+      const newBadges = await evaluateBadges(deps, userId);
+      // The save screen celebrates these right now, so the app frame must not do it again later.
+      const shownNow = newBadges.filter((badge) => !badge.group).map((badge) => badge.key);
+      if (shownNow.length > 0) {
+        try {
+          await deps.awards.markSeen(userId, shownNow);
+        } catch {
+          // A failed mark only means one more celebration later; the award itself stands.
+        }
+      }
+      return { newBadges };
     },
   };
 }
